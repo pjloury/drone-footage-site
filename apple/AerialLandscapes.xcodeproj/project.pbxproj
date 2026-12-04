@@ -1215,6 +1215,222 @@
 			<key>isa</key>
 			<string>XCConfigurationList</string>
 		</dict>
+		<key>BB0000500000000000000001</key>
+		<dict>
+			<key>isa</key>
+			<string>PBXFileReference</string>
+			<key>lastKnownFileType</key>
+			<string>sourcecode.swift</string>
+			<key>path</key>
+			<string>MinimapView.swift</string>
+			<key>sourceTree</key>
+			<string>&lt;group&gt;</string>
+		</dict>
+		<key>BB0000510000000000000001</key>
+		<dict>
+			<key>fileRef</key>
+			<string>BB0000500000000000000001</string>
+			<key>isa</key>
+			<string>PBXBuildFile</string>
+		</dict>
+		<key>BB0000520000000000000001</key>
+		<dict>
+			<key>isa</key>
+			<string>PBXFileReference</string>
+			<key>lastKnownFileType</key>
+			<string>sourcecode.swift</string>
+			<key>path</key>
+			<string>VideoPickerView.swift</string>
+			<key>sourceTree</key>
+			<string>&lt;group&gt;</string>
+		</dict>
+		<key>BB0000530000000000000001</key>
+		<dict>
+			<key>fileRef</key>
+			<string>BB0000520000000000000001</string>
+			<key>isa</key>
+			<string>PBXBuildFile</string>
+		</dict>
+		<key>BB0000540000000000000001</key>
+		<dict>
+			<key>isa</key>
+			<string>PBXFileReference</string>
+			<key>lastKnownFileType</key>
+			<string>image.png</string>
+			<key>path</key>
+			<string>map-bay.png</string>
+			<key>sourceTree</key>
+			<string>&lt;group&gt;</string>
+		</dict>
+		<key>BB0000550000000000000001</key>
+		<dict>
+			<key>fileRef</key>
+			<string>BB0000540000000000000001</string>
+			<key>isa</key>
+			<string>PBXBuildFile</string>
+		</dict>
+		<key>BB0000560000000000000001</key>
+		<dict>
+			<key>isa</key>
+			<string>PBXFileReference</string>
+			<key>lastKnownFileType</key>
+			<string>image.png</string>
+			<key>path</key>
+			<string>map-bay-mask.png</string>
+			<key>sourceTree</key>
+			<string>&lt;group&gt;</string>
+		</dict>
+		<key>BB0000570000000000000001</key>
+		<dict>
+			<key>fileRef</key>
+			<string>BB0000560000000000000001</string>
+			<key>isa</key>
+			<string>PBXBuildFile</string>
+		</dict>
+		<key>BB0000580000000000000001</key>
+		<dict>
+			<key>isa</key>
+			<string>PBXFileReference</string>
+			<key>lastKnownFileType</key>
+			<string>image.png</string>
+			<key>path</key>
+			<string>map-ca.png</string>
+			<key>sourceTree</key>
+			<string>&lt;group&gt;</string>
+		</dict>
+		<key>BB0000590000000000000001</key>
+		<dict>
+			<key>fileRef</key>
+			<string>BB0000580000000000000001</string>
+			<key>isa</key>
+			<string>PBXBuildFile</string>
+		</dict>
+		<key>BB00005A0000000000000001</key>
+		<dict>
+			<key>isa</key>
+			<string>PBXFileReference</string>
+			<key>lastKnownFileType</key>
+			<string>image.png</string>
+			<key>path</key>
+			<string>map-ca-mask.png</string>
+			<key>sourceTree</key>
+			<string>&lt;group&gt;</string>
+		</dict>
+		<key>BB00005B0000000000000001</key>
+		<dict>
+			<key>fileRef</key>
+			<string>BB00005A0000000000000001</string>
+			<key>isa</key>
+			<string>PBXBuildFile</string>
+		</dict>
+		<key>BB00005C0000000000000001</key>
+		<dict>
+			<key>isa</key>
+			<string>PBXFileReference</string>
+			<key>lastKnownFileType</key>
+			<string>image.png</string>
+			<key>path</key>
+			<string>map-us.png</string>
+			<key>sourceTree</key>
+			<string>&lt;group&gt;</string>
+		</dict>
+		<key>BB00005D0000000000000001</key>
+		<dict>
+			<key>fileRef</key>
+			<string>BB00005C0000000000000001</string>
+			<key>isa</key>
+			<string>PBXBuildFile</string>
+		</dict>
+		<key>BB00005E0000000000000001</key>
+		<dict>
+			<key>isa</key>
+			<string>PBXFileReference</string>
+			<key>lastKnownFileType</key>
+			<string>image.png</string>
+			<key>path</key>
+			<string>map-us-mask.png</string>
+			<key>sourceTree</key>
+			<string>&lt;group&gt;</string>
+		</dict>
+		<key>BB00005F0000000000000001</key>
+		<dict>
+			<key>fileRef</key>
+			<string>BB00005E0000000000000001</string>
+			<key>isa</key>
+			<string>PBXBuildFile</string>
+		</dict>
+		<key>BB0000600000000000000001</key>
+		<dict>
+			<key>isa</key>
+			<string>PBXFileReference</string>
+			<key>lastKnownFileType</key>
+			<string>image.png</string>
+			<key>path</key>
+			<string>map-europe.png</string>
+			<key>sourceTree</key>
+			<string>&lt;group&gt;</string>
+		</dict>
+		<key>BB0000610000000000000001</key>
+		<dict>
+			<key>fileRef</key>
+			<string>BB0000600000000000000001</string>
+			<key>isa</key>
+			<string>PBXBuildFile</string>
+		</dict>
+		<key>BB0000620000000000000001</key>
+		<dict>
+			<key>isa</key>
+			<string>PBXFileReference</string>
+			<key>lastKnownFileType</key>
+			<string>image.png</string>
+			<key>path</key>
+			<string>map-europe-mask.png</string>
+			<key>sourceTree</key>
+			<string>&lt;group&gt;</string>
+		</dict>
+		<key>BB0000630000000000000001</key>
+		<dict>
+			<key>fileRef</key>
+			<string>BB0000620000000000000001</string>
+			<key>isa</key>
+			<string>PBXBuildFile</string>
+		</dict>
+		<key>BB0000640000000000000001</key>
+		<dict>
+			<key>isa</key>
+			<string>PBXFileReference</string>
+			<key>lastKnownFileType</key>
+			<string>image.png</string>
+			<key>path</key>
+			<string>map-world.png</string>
+			<key>sourceTree</key>
+			<string>&lt;group&gt;</string>
+		</dict>
+		<key>BB0000650000000000000001</key>
+		<dict>
+			<key>fileRef</key>
+			<string>BB0000640000000000000001</string>
+			<key>isa</key>
+			<string>PBXBuildFile</string>
+		</dict>
+		<key>BB0000660000000000000001</key>
+		<dict>
+			<key>isa</key>
+			<string>PBXFileReference</string>
+			<key>lastKnownFileType</key>
+			<string>image.png</string>
+			<key>path</key>
+			<string>map-world-mask.png</string>
+			<key>sourceTree</key>
+			<string>&lt;group&gt;</string>
+		</dict>
+		<key>BB0000670000000000000001</key>
+		<dict>
+			<key>fileRef</key>
+			<string>BB0000660000000000000001</string>
+			<key>isa</key>
+			<string>PBXBuildFile</string>
+		</dict>
 		<key>BB0001010000000000000001</key>
 		<dict>
 			<key>explicitFileType</key>
@@ -1288,6 +1504,18 @@
 				<string>BB0001030000000000000001</string>
 				<string>BB0001040000000000000001</string>
 				<string>BB0001050000000000000001</string>
+				<string>BB0000500000000000000001</string>
+				<string>BB0000520000000000000001</string>
+				<string>BB0000540000000000000001</string>
+				<string>BB0000560000000000000001</string>
+				<string>BB0000580000000000000001</string>
+				<string>BB00005A0000000000000001</string>
+				<string>BB00005C0000000000000001</string>
+				<string>BB00005E0000000000000001</string>
+				<string>BB0000600000000000000001</string>
+				<string>BB0000620000000000000001</string>
+				<string>BB0000640000000000000001</string>
+				<string>BB0000660000000000000001</string>
 			</array>
 			<key>isa</key>
 			<string>PBXGroup</string>
@@ -1305,6 +1533,8 @@
 				<string>BB0001200000000000000001</string>
 				<string>BB0001210000000000000001</string>
 				<string>BB0001220000000000000001</string>
+				<string>BB0000510000000000000001</string>
+				<string>BB0000530000000000000001</string>
 			</array>
 			<key>isa</key>
 			<string>PBXSourcesBuildPhase</string>
@@ -1329,6 +1559,16 @@
 			<key>files</key>
 			<array>
 				<string>BB0001230000000000000001</string>
+				<string>BB0000550000000000000001</string>
+				<string>BB0000570000000000000001</string>
+				<string>BB0000590000000000000001</string>
+				<string>BB00005B0000000000000001</string>
+				<string>BB00005D0000000000000001</string>
+				<string>BB00005F0000000000000001</string>
+				<string>BB0000610000000000000001</string>
+				<string>BB0000630000000000000001</string>
+				<string>BB0000650000000000000001</string>
+				<string>BB0000670000000000000001</string>
 			</array>
 			<key>isa</key>
 			<string>PBXResourcesBuildPhase</string>
@@ -1927,8 +2167,6 @@
 				<string>5</string>
 				<key>DEBUG_INFORMATION_FORMAT</key>
 				<string>dwarf-with-dsym</string>
-				<key>PROVISIONING_PROFILE_SPECIFIER</key>
-				<string>AerialLandscapes Mac AppStore 2026</string>
 				<key>DEVELOPMENT_TEAM</key>
 				<string>D2GRT69L42</string>
 				<key>ENABLE_APP_SANDBOX</key>
@@ -1962,6 +2200,8 @@
 				<string>AerialLandscapesMAS</string>
 				<key>PRODUCT_NAME</key>
 				<string>Aerial Landscapes</string>
+				<key>PROVISIONING_PROFILE_SPECIFIER</key>
+				<string>AerialLandscapes Mac AppStore 2026</string>
 				<key>SDKROOT</key>
 				<string>macosx</string>
 				<key>SWIFT_ACTIVE_COMPILATION_CONDITIONS</key>

@@ -88,7 +88,7 @@ struct MinimapView: View {
         .accessibilityIdentifier("minimap")
         .accessibilityValue("\(lat),\(lng)")
         .onAppear { loadMapImage() }
-        .onChange(of: lat) { loadMapImage() }
+        .onChange(of: lat) { _ in loadMapImage() }
     }
 
     // MARK: GPS marker

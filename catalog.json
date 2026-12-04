@@ -587,6 +587,66 @@
       "category": "mountains",
       "lat": 37.745,
       "lng": -119.587
+    },
+    {
+      "id": 86,
+      "caption": "Albanian Alps",
+      "category": "mountains",
+      "lat": 42.41,
+      "lng": 19.79,
+      "noPin": true
+    },
+    {
+      "id": 87,
+      "caption": "Almaden Valley",
+      "category": "cities",
+      "lat": 37.24,
+      "lng": -121.86,
+      "noPin": true
+    },
+    {
+      "id": 88,
+      "caption": "Almond Blossoms",
+      "category": "desert",
+      "lat": 37.93,
+      "lng": -121.7
+    },
+    {
+      "id": 89,
+      "caption": "Downtown Chicago",
+      "category": "cities",
+      "lat": 41.88,
+      "lng": -87.63
+    },
+    {
+      "id": 90,
+      "caption": "Downtown San Francisco",
+      "category": "cities",
+      "lat": 37.79,
+      "lng": -122.4,
+      "noPin": true
+    },
+    {
+      "id": 91,
+      "caption": "Sveti Stefan, Montenegro",
+      "category": "coastal",
+      "lat": 42.26,
+      "lng": 18.89
+    },
+    {
+      "id": 92,
+      "caption": "Portnovi, Montenegro",
+      "category": "coastal",
+      "lat": 42.45,
+      "lng": 18.52,
+      "noPin": true
+    },
+    {
+      "id": 93,
+      "caption": "NVIDIA Campus, Santa Clara",
+      "category": "cities",
+      "lat": 37.37,
+      "lng": -121.96
     }
   ]
 }
