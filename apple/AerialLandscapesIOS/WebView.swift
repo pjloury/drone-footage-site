@@ -212,6 +212,7 @@ final class AerialPlayerModel: NSObject, ObservableObject {
     // current; it has no bearing on showing the dot for its own clip.
     @Published private(set) var currentLat: Double?
     @Published private(set) var currentLng: Double?
+    @Published var pickerVisible = false
     @Published private(set) var mode: PlaybackMode = .shuffle
     // Data-driven switcher: Shuffle + one entry per category in the catalog.
     @Published private(set) var availableModes: [PlaybackMode] = PlaybackMode.all

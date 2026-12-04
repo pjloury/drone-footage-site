@@ -1427,6 +1427,7 @@ function clearGoToLoad() {
 
 // Pre-buffer next video into back layer quietly
 function preloadNext() {
+  if (transitioning) return; // goTo() may have flipped front mid-timeupdate; bv would be the new outgoing layer
   const nextIdx = (current + 1) % VIDEOS.length;
   const bv = backVid();
   if (bv.src.includes(videoFilename(nextIdx))) return; // already loaded
@@ -1436,6 +1437,7 @@ function preloadNext() {
   setVideoSrc(bv, nextIdx);
 }
 function preloadPrev() {
+  if (transitioning) return;
   const prevIdx = (current - 1 + VIDEOS.length) % VIDEOS.length;
   const bv = backVid();
   if (bv.src.includes(videoFilename(prevIdx))) return; // already loaded

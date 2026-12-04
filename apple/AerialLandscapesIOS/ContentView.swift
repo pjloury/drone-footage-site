@@ -24,9 +24,11 @@ struct ContentView: View {
         devTapCount += 1
         if devTapCount >= 5 {
             devTapCount = 0
-            DevMode.toggle()
-            devModeOn = DevMode.isEnabled
-            showToast(devModeOn ? "DEV MODE ON" : "DEV MODE OFF")
+            if !devModeOn {
+                DevMode.toggle()
+                devModeOn = true
+            }
+            model.pickerVisible = true
             return
         }
         let work = DispatchWorkItem { devTapCount = 0 }
@@ -202,6 +204,9 @@ struct ContentView: View {
                     .allowsHitTesting(false)
                     .transition(.opacity)
             }
+        }
+        .fullScreenCover(isPresented: $model.pickerVisible) {
+            VideoPickerView(model: model)
         }
     }
 }
