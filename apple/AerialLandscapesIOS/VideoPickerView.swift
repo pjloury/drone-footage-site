@@ -7,7 +7,10 @@
 import SwiftUI
 
 struct VideoPickerView: View {
-    @ObservedObject var model: AerialPlayerModel
+    // Closure instead of @ObservedObject — avoids re-rendering on every
+    // model tick (playbackProgress updates every 0.5s and would reset scroll).
+    let onSelect: (Int) -> Void
+    var filterCategory: String? = nil
     @Environment(\.dismiss) private var dismiss
 
     private func icon(for category: String) -> String {
@@ -30,7 +33,7 @@ struct VideoPickerView: View {
 
             VStack(spacing: 0) {
                 HStack {
-                    Text("Videos")
+                    Text(filterCategory.map { label(for: $0) } ?? "Videos")
                         .font(.title2.weight(.semibold))
                         .foregroundColor(.white)
                     Spacer()
@@ -49,17 +52,20 @@ struct VideoPickerView: View {
 
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 0) {
-                        ForEach(Catalog.shared.categories, id: \.self) { category in
-                            Text(label(for: category))
-                                .font(.footnote.weight(.semibold))
-                                .foregroundColor(.gray)
-                                .padding(.horizontal, 20)
-                                .padding(.top, 18)
-                                .padding(.bottom, 6)
+                        let categories = filterCategory.map { [$0] } ?? Catalog.shared.categories
+                        ForEach(categories, id: \.self) { category in
+                            if filterCategory == nil {
+                                Text(label(for: category))
+                                    .font(.footnote.weight(.semibold))
+                                    .foregroundColor(.gray)
+                                    .padding(.horizontal, 20)
+                                    .padding(.top, 18)
+                                    .padding(.bottom, 6)
+                            }
 
                             ForEach(videos(in: category), id: \.id) { video in
                                 Button {
-                                    model.jumpToVideo(id: video.id)
+                                    onSelect(video.id)
                                     dismiss()
                                 } label: {
                                     HStack(spacing: 14) {

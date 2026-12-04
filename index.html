@@ -2820,7 +2820,6 @@ function navigateToVideo(file, sectionId) {
   if (idx < 0) return;
   clearGoToLoad();
   transitioning = false;
-  current = idx;
   buildDots();
   goTo(idx, { force: true });
 }
@@ -3107,12 +3106,21 @@ function init() {
   initMiniMap();
   buildDots();
 
-  // Set up first video on layer A (may be non-zero when restoring from URL)
-  current = _startIdx;
-  vidA.dataset.clipIndex = String(_startIdx);
+  // Re-resolve starting index now that catalog + mode are fully applied.
+  // _startIdx was computed before the async catalog reload reshuffled VIDEOS,
+  // so search by filename again to get the correct post-shuffle position.
+  const startIdx = (() => {
+    if (!_urlVideo) return 0;
+    const file = _urlVideo.endsWith(".mp4") ? _urlVideo : _urlVideo + ".mp4";
+    const idx = VIDEOS.findIndex(v => v.file === file);
+    return idx >= 0 ? idx : 0;
+  })();
+
+  current = startIdx;
+  vidA.dataset.clipIndex = String(startIdx);
   vidA.muted = true;
   vidA.playsInline = true;
-  setVideoSrc(vidA, _startIdx);
+  setVideoSrc(vidA, startIdx);
 
   let started = false;
   function begin() {

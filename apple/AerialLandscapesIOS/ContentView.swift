@@ -11,6 +11,7 @@ struct ContentView: View {
     @State private var devTapCount = 0
     @State private var devTapResetWorkItem: DispatchWorkItem?
     @State private var toastText: String?
+    @State private var pickerCategory: String? = nil
     private static let devTapWindow: TimeInterval = 3.0
 
     private func selectMode(_ m: PlaybackMode) {
@@ -132,12 +133,9 @@ struct ContentView: View {
                             // jumps straight to that clip (instant cut, no
                             // crossfade), mirroring tvOS's jumpToVideo.
                             if devModeOn, m.id != "shuffle" {
-                                Menu(m.label) {
-                                    ForEach(Catalog.shared.ids(in: m.id), id: \.self) { id in
-                                        Button(Catalog.shared.caption(forID: id)) {
-                                            model.jumpToVideo(id: id)
-                                        }
-                                    }
+                                Button(m.label) {
+                                    pickerCategory = m.id
+                                    model.pickerVisible = true
                                 }
                             } else {
                                 Button {
@@ -206,8 +204,11 @@ struct ContentView: View {
                     .transition(.opacity)
             }
         }
-        .fullScreenCover(isPresented: $model.pickerVisible) {
-            VideoPickerView(model: model)
+        .fullScreenCover(isPresented: $model.pickerVisible, onDismiss: { pickerCategory = nil }) {
+            VideoPickerView(
+                onSelect: { model.jumpToVideo(id: $0) },
+                filterCategory: pickerCategory
+            )
         }
     }
 }
