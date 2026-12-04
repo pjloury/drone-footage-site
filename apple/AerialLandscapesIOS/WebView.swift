@@ -386,6 +386,7 @@ final class AerialPlayerModel: NSObject, ObservableObject {
     private func updateTitle(for url: URL) {
         let title  = AerialCatalog.caption(for: url)
         let coords = AerialCatalog.coordinates(for: url)
+        print("[updateTitle] url=\(url.lastPathComponent) title=\(title) coords=\(String(describing: coords))")
         DispatchQueue.main.async {
             withAnimation(.easeInOut(duration: 0.4)) {
                 self.currentTitle = title

@@ -131,7 +131,14 @@ struct ContentView: View {
                             // submenu of its individual videos — tapping one
                             // jumps straight to that clip (instant cut, no
                             // crossfade), mirroring tvOS's jumpToVideo.
-                            if false {
+                            if devModeOn, m.id != "shuffle" {
+                                Menu(m.label) {
+                                    ForEach(Catalog.shared.ids(in: m.id), id: \.self) { id in
+                                        Button(Catalog.shared.caption(forID: id)) {
+                                            model.jumpToVideo(id: id)
+                                        }
+                                    }
+                                }
                             } else {
                                 Button {
                                     selectMode(m)
@@ -181,6 +188,7 @@ struct ContentView: View {
 
                 if let lat = model.currentLat, let lng = model.currentLng {
                     MinimapView(lat: lat, lng: lng)
+                        .id("\(lat),\(lng)")  // force recreate on coord change → onAppear always fires
                 }
             }
             .padding(.leading, 20)

@@ -87,9 +87,18 @@ struct MinimapView: View {
         .shadow(color: .black.opacity(0.3), radius: 4,  x: 0, y: 2)
         .accessibilityIdentifier("minimap")
         .accessibilityValue("\(lat),\(lng)")
-        .onAppear { loadMapImage() }
-        .onChange(of: lat) { _ in loadMapImage() }
-        .onChange(of: lng) { _ in loadMapImage() }
+        .onAppear {
+            print("[Minimap] onAppear lat=\(lat) lng=\(lng) zone=\(zone.imageName)")
+            loadMapImage()
+        }
+        .onChange(of: lat) { _ in
+            print("[Minimap] onChange lat=\(lat) lng=\(lng) zone=\(zone.imageName)")
+            loadMapImage()
+        }
+        .onChange(of: lng) { _ in
+            print("[Minimap] onChange lng=\(lat) lng=\(lng) zone=\(zone.imageName)")
+            loadMapImage()
+        }
     }
 
     // MARK: GPS marker
