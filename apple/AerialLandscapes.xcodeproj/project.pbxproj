@@ -1431,6 +1431,24 @@
 			<key>isa</key>
 			<string>PBXBuildFile</string>
 		</dict>
+		<key>BB0000680000000000000001</key>
+		<dict>
+			<key>isa</key>
+			<string>PBXFileReference</string>
+			<key>lastKnownFileType</key>
+			<string>sourcecode.swift</string>
+			<key>path</key>
+			<string>DevMode.swift</string>
+			<key>sourceTree</key>
+			<string>&lt;group&gt;</string>
+		</dict>
+		<key>BB0000690000000000000001</key>
+		<dict>
+			<key>fileRef</key>
+			<string>BB0000680000000000000001</string>
+			<key>isa</key>
+			<string>PBXBuildFile</string>
+		</dict>
 		<key>BB0001010000000000000001</key>
 		<dict>
 			<key>explicitFileType</key>
@@ -1516,6 +1534,7 @@
 				<string>BB0000620000000000000001</string>
 				<string>BB0000640000000000000001</string>
 				<string>BB0000660000000000000001</string>
+				<string>BB0000680000000000000001</string>
 			</array>
 			<key>isa</key>
 			<string>PBXGroup</string>
@@ -1535,6 +1554,7 @@
 				<string>BB0001220000000000000001</string>
 				<string>BB0000510000000000000001</string>
 				<string>BB0000530000000000000001</string>
+				<string>BB0000690000000000000001</string>
 			</array>
 			<key>isa</key>
 			<string>PBXSourcesBuildPhase</string>

@@ -59,7 +59,7 @@ struct VideoPickerView: View {
 
                             ForEach(videos(in: category), id: \.id) { video in
                                 Button {
-                                    model.jumpToVideo(video)
+                                    model.jumpToVideo(id: video.id)
                                     dismiss()
                                 } label: {
                                     HStack(spacing: 14) {
