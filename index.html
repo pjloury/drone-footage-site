@@ -2452,7 +2452,12 @@ function onDevTapCandidate(x, y) {
   if (devTapCount >= 5) {
     devTapCount = 0;
     clearTimeout(devTapTimer); devTapTimer = null;
-    openFullPicker();
+    if (devMode) {
+      setDevMode(false);
+    } else {
+      setDevMode(true);
+      openFullPicker();
+    }
   }
 }
 

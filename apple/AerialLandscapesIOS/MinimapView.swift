@@ -37,8 +37,25 @@ struct MinimapView: View {
     //   mapImage  — white continent fill + outlines, transparent water
     //   maskImage — solid silhouette of the land, used to clip the
     //               frosted-glass plate so only land is frosted (water clear)
-    @State private var mapImage:  UIImage? = nil
-    @State private var maskImage: UIImage? = nil
+    // All 5 zone images loaded once at first access — eliminates the
+    // nil-then-load flicker on zone changes caused by @State resetting.
+    private static let imageCache: [String: UIImage] = {
+        var cache: [String: UIImage] = [:]
+        for zone in MapZone.allCases {
+            for name in [zone.imageName, zone.imageName + "-mask"] {
+                if let path = Bundle.main.path(forResource: name, ofType: "png"),
+                   let img  = UIImage(contentsOfFile: path) {
+                    cache[name] = img
+                } else if let img = UIImage(named: name) {
+                    cache[name] = img
+                }
+            }
+        }
+        return cache
+    }()
+
+    private var mapImage:  UIImage? { Self.imageCache[zone.imageName] }
+    private var maskImage: UIImage? { Self.imageCache[zone.imageName + "-mask"] }
 
     var body: some View {
         GeometryReader { geo in
@@ -87,18 +104,6 @@ struct MinimapView: View {
         .shadow(color: .black.opacity(0.3), radius: 4,  x: 0, y: 2)
         .accessibilityIdentifier("minimap")
         .accessibilityValue("\(lat),\(lng)")
-        .onAppear {
-            print("[Minimap] onAppear lat=\(lat) lng=\(lng) zone=\(zone.imageName)")
-            loadMapImage()
-        }
-        .onChange(of: lat) { _ in
-            print("[Minimap] onChange lat=\(lat) lng=\(lng) zone=\(zone.imageName)")
-            loadMapImage()
-        }
-        .onChange(of: lng) { _ in
-            print("[Minimap] onChange lng=\(lat) lng=\(lng) zone=\(zone.imageName)")
-            loadMapImage()
-        }
     }
 
     // MARK: GPS marker
@@ -147,19 +152,6 @@ struct MinimapView: View {
         let offY = (size.height - renderedH) / 2
         return CGPoint(x: offX + (p.x - vb.x) * scale,
                        y: offY + (p.y - vb.y) * scale)
-    }
-
-    private func loadMapImage() {
-        mapImage  = loadBundlePNG(zone.imageName)
-        maskImage = loadBundlePNG(zone.imageName + "-mask")
-    }
-
-    private func loadBundlePNG(_ name: String) -> UIImage? {
-        if let path = Bundle.main.path(forResource: name, ofType: "png") {
-            return UIImage(contentsOfFile: path)
-        }
-        // Fallback: try UIImage(named:) in case Xcode bundled it differently
-        return UIImage(named: name)
     }
 
 }
