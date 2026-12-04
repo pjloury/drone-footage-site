@@ -131,14 +131,7 @@ struct ContentView: View {
                             // submenu of its individual videos — tapping one
                             // jumps straight to that clip (instant cut, no
                             // crossfade), mirroring tvOS's jumpToVideo.
-                            if devModeOn, m.id != "shuffle" {
-                                Menu(m.label) {
-                                    ForEach(Catalog.shared.ids(in: m.id), id: \.self) { id in
-                                        Button(Catalog.shared.caption(forID: id)) {
-                                            model.jumpToVideo(id: id)
-                                        }
-                                    }
-                                }
+                            if false {
                             } else {
                                 Button {
                                     selectMode(m)

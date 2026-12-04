@@ -106,10 +106,10 @@ final class Catalog {
         CatalogVideo(id: 42, caption: "Golden Gate Bridge", category: "cities", lat: 37.82, lng: -122.48, noPin: true),
         CatalogVideo(id: 43, caption: "Balearic Islands, Spain", category: "coastal", lat: 39.57, lng: 2.65, noPin: false),
         CatalogVideo(id: 44, caption: "Mont Saint-Michel", category: "coastal", lat: 48.64, lng: -1.51, noPin: false),
-        CatalogVideo(id: 45, caption: "Drifting Away", category: "coastal", lat: -50.34, lng: -72.27, noPin: false),
+        CatalogVideo(id: 45, caption: "Patagonia at Dusk", category: "desert", lat: -50.34, lng: -72.27, noPin: false),
         CatalogVideo(id: 46, caption: "Laguna de los Tres, Patagonia", category: "mountains", lat: -49.33, lng: -72.99, noPin: false),
         CatalogVideo(id: 47, caption: "Canyonlands", category: "desert", lat: 38.33, lng: -109.88, noPin: false),
-        CatalogVideo(id: 48, caption: "Ka\\u02bbanapali Surf, Maui", category: "coastal", lat: 20.93, lng: -156.69, noPin: false),
+        CatalogVideo(id: 48, caption: "Kaʻanapali Surf, Maui", category: "coastal", lat: 20.93, lng: -156.69, noPin: false),
         CatalogVideo(id: 49, caption: "Copacabana, Brazil", category: "coastal", lat: -22.97, lng: -43.18, noPin: false),
         CatalogVideo(id: 50, caption: "Palma, Mallorca", category: "cities", lat: 39.57, lng: 2.65, noPin: false),
         CatalogVideo(id: 51, caption: "Fuschl am See, Austria", category: "mountains", lat: 47.8, lng: 13.29, noPin: false),
@@ -310,9 +310,7 @@ final class AerialPlayerModel: NSObject, ObservableObject {
         }
     }
 
-    /// Jump directly to a specific video by id (dev-mode video picker) — an
-    /// instant cut, no crossfade. Mirrors StreamingPlayerModel.jumpToVideo
-    /// on tvOS: find it in the current playlist, or insert it at the front.
+    /// Jump directly to a specific video by id — crossfades for a cinematic transition.
     func jumpToVideo(id: Int) {
         let url = AerialCatalog.mobileURL(id)
         if let idx = playlist.firstIndex(of: url) {
@@ -322,13 +320,7 @@ final class AerialPlayerModel: NSObject, ObservableObject {
             activeURLs.insert(url)
             currentIndex = 0
         }
-        removeTimeObserver()
-        frontPlayer.replaceCurrentItem(with: AVPlayerItem(url: url))
-        frontPlayer.seek(to: .zero)
-        frontPlayer.play()
-        updateTitle(for: url)
-        playbackProgress = 0
-        startTimeObserver()
+        crossfade(to: url, duration: Self.manualCrossfadeDuration)
     }
 
     func skipForward() {
