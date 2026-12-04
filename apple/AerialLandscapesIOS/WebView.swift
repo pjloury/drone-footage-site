@@ -388,11 +388,9 @@ final class AerialPlayerModel: NSObject, ObservableObject {
         let coords = AerialCatalog.coordinates(for: url)
         print("[updateTitle] url=\(url.lastPathComponent) title=\(title) coords=\(String(describing: coords))")
         DispatchQueue.main.async {
-            withAnimation(.easeInOut(duration: 0.4)) {
-                self.currentTitle = title
-                self.currentLat = coords?.lat
-                self.currentLng = coords?.lng
-            }
+            withAnimation(.easeInOut(duration: 0.4)) { self.currentTitle = title }
+            self.currentLat = coords?.lat
+            self.currentLng = coords?.lng
         }
     }
 

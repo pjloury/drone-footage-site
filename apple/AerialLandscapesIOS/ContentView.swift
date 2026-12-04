@@ -188,7 +188,7 @@ struct ContentView: View {
 
                 if let lat = model.currentLat, let lng = model.currentLng {
                     MinimapView(lat: lat, lng: lng)
-                        .id("\(lat),\(lng)")  // force recreate on coord change → onAppear always fires
+                        .id(MapZone.forCoordinate(lat: lat, lng: lng).imageName)
                 }
             }
             .padding(.leading, 20)
