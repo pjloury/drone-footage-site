@@ -500,6 +500,72 @@
       content: ""; display: inline-block; width: 5px; height: 5px; margin-right: 9px; flex-shrink: 0;
     }
 
+    /* ── Full-screen video picker (5-click unlock) ───────── */
+    #full-picker {
+      position: fixed; inset: 0; z-index: 200;
+      background: rgba(0,0,0,0.88);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    #full-picker.open { opacity: 1; pointer-events: auto; }
+    #full-picker-inner {
+      width: min(480px, 92vw);
+      max-height: min(680px, 88vh);
+      display: flex; flex-direction: column;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    #full-picker-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 20px 14px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      flex-shrink: 0;
+    }
+    #full-picker-title {
+      font-family: 'Inter', sans-serif; font-size: 0.95rem; font-weight: 500;
+      color: rgba(255,255,255,0.9); letter-spacing: 0.02em;
+    }
+    #full-picker-close {
+      background: rgba(255,255,255,0.1); border: none; cursor: pointer;
+      border-radius: 50%; width: 28px; height: 28px;
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.15s;
+    }
+    #full-picker-close:hover { background: rgba(255,255,255,0.2); }
+    #full-picker-close svg {
+      width: 14px; height: 14px; stroke: rgba(255,255,255,0.85);
+      stroke-width: 2.2; stroke-linecap: round; fill: none;
+    }
+    #full-picker-body { overflow-y: auto; padding-bottom: 12px; }
+    #full-picker-body::-webkit-scrollbar { width: 4px; }
+    #full-picker-body::-webkit-scrollbar-track { background: transparent; }
+    #full-picker-body::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.18); border-radius: 2px; }
+    .fp-section-label {
+      font-family: 'Inter', sans-serif; font-size: 0.65rem; font-weight: 500;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      color: rgba(255,255,255,0.35); padding: 14px 20px 5px;
+    }
+    .fp-item {
+      display: flex; align-items: center;
+      padding: 9px 20px; cursor: pointer; user-select: none; -webkit-user-select: none;
+      font-family: 'Inter', sans-serif; font-size: 0.82rem; font-weight: 300;
+      color: rgba(255,255,255,0.65);
+      transition: background 0.1s, color 0.1s;
+    }
+    .fp-item:hover { background: rgba(255,255,255,0.07); color: rgba(255,255,255,0.9); }
+    .fp-item.fp-current { color: rgba(255,255,255,0.95); }
+    .fp-item.fp-current::before {
+      content: ""; flex-shrink: 0; width: 5px; height: 5px;
+      border-radius: 50%; background: #fff; margin-right: 10px;
+    }
+    .fp-item:not(.fp-current)::before {
+      content: ""; flex-shrink: 0; width: 5px; margin-right: 10px;
+    }
+
     /* ── Mini map ─────────────────────────────────────────── */
     #minimap {
       position: fixed;
@@ -855,6 +921,19 @@
 
 <button id="section-btn" aria-label="Sections"></button>
 <div id="section-dropdown"></div>
+
+<!-- Full-screen video picker (5-click unlock) -->
+<div id="full-picker" aria-hidden="true">
+  <div id="full-picker-inner">
+    <div id="full-picker-header">
+      <span id="full-picker-title">Videos</span>
+      <button id="full-picker-close" aria-label="Close picker">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div id="full-picker-body"></div>
+  </div>
+</div>
 <div id="cast-controls">
   <button id="airplay-btn" class="cast-btn" aria-label="AirPlay to TV">
     <!-- AirPlay: screen + upward triangle -->
@@ -2368,16 +2447,59 @@ function onDevTapCandidate(x, y) {
   if (devTapCount >= 5) {
     devTapCount = 0;
     clearTimeout(devTapTimer); devTapTimer = null;
-    setDevMode(!devMode);
-    // Brief flash so the user knows the toggle fired
-    sectionBtn.style.transition = "none";
-    sectionBtn.style.opacity = "0.3";
-    requestAnimationFrame(() => {
-      sectionBtn.style.transition = "";
-      sectionBtn.style.opacity = "";
-    });
+    openFullPicker();
   }
 }
+
+// ── Full-screen video picker ──────────────────────────────
+
+const fullPicker     = document.getElementById("full-picker");
+const fullPickerBody = document.getElementById("full-picker-body");
+const fullPickerClose = document.getElementById("full-picker-close");
+
+function openFullPicker() {
+  const currentFile = VIDEOS[current]?.file;
+  fullPickerBody.innerHTML = "";
+
+  SECTIONS.forEach(sec => {
+    const videos = MASTER_VIDEOS.filter(v => v.section === sec.id);
+    if (!videos.length) return;
+
+    const label = document.createElement("div");
+    label.className = "fp-section-label";
+    label.textContent = sec.name;
+    fullPickerBody.appendChild(label);
+
+    videos.forEach(v => {
+      const item = document.createElement("div");
+      item.className = "fp-item" + (v.file === currentFile ? " fp-current" : "");
+      item.textContent = v.caption;
+      item.addEventListener("click", () => {
+        navigateToVideo(v.file, v.section);
+        closeFullPicker();
+      });
+      fullPickerBody.appendChild(item);
+    });
+  });
+
+  fullPicker.classList.add("open");
+  fullPicker.setAttribute("aria-hidden", "false");
+
+  // Scroll current video into view
+  requestAnimationFrame(() => {
+    const cur = fullPickerBody.querySelector(".fp-current");
+    if (cur) cur.scrollIntoView({ block: "center" });
+  });
+}
+
+function closeFullPicker() {
+  fullPicker.classList.remove("open");
+  fullPicker.setAttribute("aria-hidden", "true");
+}
+
+fullPickerClose.addEventListener("click", closeFullPicker);
+fullPicker.addEventListener("click", e => { if (e.target === fullPicker) closeFullPicker(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeFullPicker(); });
 
 // ── Section selector ─────────────────────────────────────
 
