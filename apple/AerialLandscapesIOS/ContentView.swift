@@ -32,7 +32,7 @@ struct ContentView: View {
             model.pickerVisible = true
             return
         }
-        let work = DispatchWorkItem { devTapCount = 0 }
+        let work = DispatchWorkItem { [self] in devTapCount = 0 }
         devTapResetWorkItem = work
         DispatchQueue.main.asyncAfter(deadline: .now() + Self.devTapWindow, execute: work)
     }
@@ -153,11 +153,6 @@ struct ContentView: View {
                         HStack(spacing: 5) {
                             Text(model.mode.label)
                                 .font(.system(size: 13, weight: .medium))
-                            if devModeOn {
-                                Circle()
-                                    .fill(Color(red: 0.85, green: 0.60, blue: 0.10))
-                                    .frame(width: 5, height: 5)
-                            }
                             Image(systemName: "chevron.down")
                                 .font(.system(size: 10, weight: .semibold))
                         }
@@ -198,7 +193,7 @@ struct ContentView: View {
             if let toastText {
                 Text(toastText)
                     .font(.system(size: 18, weight: .medium, design: .monospaced))
-                    .foregroundColor(devModeOn ? Color(red: 0.85, green: 0.60, blue: 0.10) : .white)
+                    .foregroundColor(.white)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .allowsHitTesting(false)
                     .transition(.opacity)

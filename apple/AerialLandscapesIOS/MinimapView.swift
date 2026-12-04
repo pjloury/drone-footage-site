@@ -243,11 +243,11 @@ enum MapZone: CaseIterable {
     /// tvOS/desktop ones — already tuned for a phone-sized screen.
     var displaySize: CGSize {
         switch self {
-        case .bay:    return CGSize(width: 120, height: 76)
-        case .ca:     return CGSize(width: 120, height: 76)
-        case .us:     return CGSize(width: 120, height: 76)
-        case .europe: return CGSize(width: 166, height: 91)
-        case .world:  return CGSize(width: 178, height: 69)
+        case .bay:    return CGSize(width: 96, height: 61)
+        case .ca:     return CGSize(width: 96, height: 61)
+        case .us:     return CGSize(width: 96, height: 61)
+        case .europe: return CGSize(width: 120, height: 66)
+        case .world:  return CGSize(width: 128, height: 50)
         }
     }
 
@@ -272,11 +272,11 @@ enum MapZone: CaseIterable {
     // for the same reason displaySize above does.
     var mapRenderWidth: CGFloat {
         switch self {
-        case .bay:    return 90
-        case .ca:     return 72
-        case .us:     return 120
-        case .europe: return 166
-        case .world:  return 178
+        case .bay:    return 72
+        case .ca:     return 58
+        case .us:     return 96
+        case .europe: return 120
+        case .world:  return 128
         }
     }
 
