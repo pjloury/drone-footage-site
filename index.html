@@ -540,7 +540,12 @@
       width: 14px; height: 14px; stroke: rgba(255,255,255,0.85);
       stroke-width: 2.2; stroke-linecap: round; fill: none;
     }
-    #full-picker-body { overflow-y: auto; padding-bottom: 12px; }
+    #full-picker-body {
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch; /* smooth momentum scroll on iOS */
+      overscroll-behavior: contain;      /* prevent scroll from propagating to page */
+      padding-bottom: 12px;
+    }
     #full-picker-body::-webkit-scrollbar { width: 4px; }
     #full-picker-body::-webkit-scrollbar-track { background: transparent; }
     #full-picker-body::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.18); border-radius: 2px; }
@@ -2500,6 +2505,14 @@ function closeFullPicker() {
 fullPickerClose.addEventListener("click", closeFullPicker);
 fullPicker.addEventListener("click", e => { if (e.target === fullPicker) closeFullPicker(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeFullPicker(); });
+
+// Prevent picker scroll from propagating to the page on iOS Safari — without
+// this the touch event falls through and the page "scroll" position resets.
+fullPickerBody.addEventListener("touchmove", e => e.stopPropagation(), { passive: true });
+fullPicker.addEventListener("touchmove", e => {
+  // Allow scrolling inside the body; swallow everything else (the backdrop)
+  if (!fullPickerBody.contains(e.target)) e.preventDefault();
+}, { passive: false });
 
 // ── Section selector ─────────────────────────────────────
 
