@@ -2463,6 +2463,10 @@ const fullPickerBody = document.getElementById("full-picker-body");
 const fullPickerClose = document.getElementById("full-picker-close");
 
 function openFullPicker() {
+  // If the welcome hero is still centered (hasn't hit its 30s auto-dock
+  // yet), dock it now instead of leaving it competing with the full-screen
+  // picker for the middle of the screen.
+  dockWelcome();
   const currentFile = VIDEOS[current]?.file;
   fullPickerBody.innerHTML = "";
 
