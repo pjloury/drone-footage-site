@@ -217,7 +217,16 @@
       transition:
         top 1.5s cubic-bezier(0.77, 0, 0.175, 1),
         left 1.5s cubic-bezier(0.77, 0, 0.175, 1),
-        transform 1.5s cubic-bezier(0.77, 0, 0.175, 1);
+        transform 1.5s cubic-bezier(0.77, 0, 0.175, 1),
+        opacity 0.3s ease;
+    }
+
+    /* Fully hidden (not just docked) while the 5-tap video picker is open —
+       it sits at a higher z-index than #full-picker, so docked-but-visible
+       still obscures the picker's top-left corner. Fades back in on close. */
+    #welcome.picker-hidden {
+      opacity: 0;
+      pointer-events: none;
     }
 
     #welcome.docked {
@@ -2463,10 +2472,10 @@ const fullPickerBody = document.getElementById("full-picker-body");
 const fullPickerClose = document.getElementById("full-picker-close");
 
 function openFullPicker() {
-  // If the welcome hero is still centered (hasn't hit its 30s auto-dock
-  // yet), dock it now instead of leaving it competing with the full-screen
-  // picker for the middle of the screen.
-  dockWelcome();
+  // Hide the welcome hero entirely — it sits above #full-picker in z-index,
+  // so even docked it would still sit on top of the picker's corner. Fades
+  // back in on close (see closeFullPicker).
+  welcomeEl.classList.add("picker-hidden");
   const currentFile = VIDEOS[current]?.file;
   fullPickerBody.innerHTML = "";
 
@@ -2504,6 +2513,7 @@ function openFullPicker() {
 function closeFullPicker() {
   fullPicker.classList.remove("open");
   fullPicker.setAttribute("aria-hidden", "true");
+  welcomeEl.classList.remove("picker-hidden");
 }
 
 fullPickerClose.addEventListener("click", closeFullPicker);
@@ -2991,6 +3001,10 @@ function updateMiniMap() {
 // ── Welcome overlay toggle ────────────────────────────────
 let welcomeDocked = false;
 function toggleWelcome() {
+  // Keyboard (arrow up/down) and vertical swipe both call this directly —
+  // the CSS hide on #welcome only blocks pointer events, so block the
+  // keyboard/swipe paths here too while the picker is up.
+  if (fullPicker.classList.contains("open")) return;
   welcomeDocked = !welcomeDocked;
   welcomeEl.classList.toggle("docked", welcomeDocked);
 }
