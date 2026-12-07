@@ -2549,6 +2549,10 @@ function buildSectionMenu(animate) {
 }
 
 function openVideoPicker(sectionId) {
+  // If the welcome hero is still centered (hasn't hit its 30s auto-dock
+  // yet), dock it now instead of leaving it competing with the picker for
+  // the middle of the screen.
+  dockWelcome();
   dropdownLevel = "videos";
   pickerSection = sectionId;
   const sec = SECTIONS.find(s => s.id === sectionId);
@@ -2985,6 +2989,14 @@ let welcomeDocked = false;
 function toggleWelcome() {
   welcomeDocked = !welcomeDocked;
   welcomeEl.classList.toggle("docked", welcomeDocked);
+}
+// Force-dock (idempotent, unlike toggleWelcome) — used to get the welcome
+// hero out of the way of UI that's about to appear on top of it, e.g. the
+// dev-mode video picker, instead of waiting out the normal 30s auto-dock.
+function dockWelcome() {
+  if (welcomeDocked) return;
+  welcomeDocked = true;
+  welcomeEl.classList.add("docked");
 }
 
 document.addEventListener("keydown", e => {
