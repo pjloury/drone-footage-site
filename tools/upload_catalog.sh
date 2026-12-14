@@ -13,11 +13,17 @@ cd "$(dirname "$0")/.."
 ENDPOINT="https://73fc4c58d8b8e9d05a8410bde37ff80d.r2.cloudflarestorage.com"
 PROFILE="r2"
 
-python3 -c "import json,sys; json.load(open('catalog.json')); print('catalog.json is valid JSON')"
+# Refuses to upload broken captions (e.g. a literal "\u02bb" instead of ʻ).
+python3 tools/check_catalog.py catalog.json
 
 aws s3 cp catalog.json "s3://drone-footage/catalog.json" \
     --profile "$PROFILE" --endpoint-url "$ENDPOINT" \
     --content-type "application/json" \
     --cache-control "public, max-age=300"
 
-echo "✅  Uploaded to https://videos.pjloury.com/catalog.json"
+# Confirm R2 now serves exactly these bytes (bypassing the 5-min cache).
+if curl -sf "https://videos.pjloury.com/catalog.json?v=$(date +%s)" | cmp -s - catalog.json; then
+  echo "✅  Uploaded and verified: https://videos.pjloury.com/catalog.json"
+else
+  echo "⚠️  Uploaded, but the live catalog doesn't match local yet (CDN cache?) — re-check in a few minutes" >&2
+fi

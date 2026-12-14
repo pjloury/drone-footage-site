@@ -100,7 +100,7 @@ enum VideoPlaylist {
         DroneVideo(id: 66, caption: "Denver, Colorado"),
         DroneVideo(id: 67, caption: "Dubrovnik, Croatia"),
         DroneVideo(id: 68, caption: "Grand Baths, Budapest"),
-        DroneVideo(id: 69, caption: "Ho\u{02BB}okipa Beach, Maui"),
+        // id 69 (Hoʻokipa Beach, Maui) removed — user no longer wants it shown anywhere (incl. secret picker)
         DroneVideo(id: 70, caption: "Bay of Kotor, Montenegro"),
         DroneVideo(id: 71, caption: "Lands End, San Francisco"),
         DroneVideo(id: 72, caption: "Maui Lava Coast"),

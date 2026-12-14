@@ -108,7 +108,7 @@ struct VideoConfig {
         r2(56, "Wailea South, Maui",              "coastal",  20.67, -156.44),
         r2(64, "Kotor, Montenegro",               "coastal",  42.43,   18.77),
         r2(67, "Dubrovnik, Croatia",              "coastal",  42.65,   18.09),
-        r2(69, "Ho\u{02BB}okipa Beach, Maui",     "coastal",  20.94, -156.34),
+        // id 69 (Hoʻokipa Beach, Maui) removed — user no longer wants it shown anywhere (incl. secret picker)
         r2(70, "Bay of Kotor, Montenegro",        "coastal",  42.43,   18.77),
         r2(71, "Lands End, San Francisco",        "coastal",  37.78, -122.51),
         r2(72, "Maui Lava Coast",                 "coastal",  20.60, -156.40),  // La Perouse Bay / south Maui lava coast

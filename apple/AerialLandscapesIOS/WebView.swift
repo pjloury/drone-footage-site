@@ -130,7 +130,7 @@ final class Catalog {
         CatalogVideo(id: 66, caption: "Denver, Colorado", category: "cities", lat: 39.74, lng: -104.98, noPin: false),
         CatalogVideo(id: 67, caption: "Dubrovnik, Croatia", category: "coastal", lat: 42.65, lng: 18.09, noPin: false),
         CatalogVideo(id: 68, caption: "Grand Baths, Budapest", category: "cities", lat: 47.51, lng: 19.05, noPin: false),
-        CatalogVideo(id: 69, caption: "Hoʻokipa Beach, Maui", category: "coastal", lat: 20.94, lng: -156.34, noPin: false),
+        // id 69 (Hoʻokipa Beach, Maui) removed — user no longer wants it shown anywhere (incl. secret picker)
         CatalogVideo(id: 70, caption: "Bay of Kotor, Montenegro", category: "coastal", lat: 42.43, lng: 18.77, noPin: true),
         CatalogVideo(id: 71, caption: "Lands End, San Francisco", category: "coastal", lat: 37.78, lng: -122.51, noPin: true),
         CatalogVideo(id: 72, caption: "Maui Lava Coast", category: "coastal", lat: 20.8, lng: -156.5, noPin: true),
