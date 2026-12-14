@@ -8,3 +8,4 @@ apple/**/*.xcarchive
 og-image.html
 og-image.png
 android-tv-assets/
+apple/build-ios/
