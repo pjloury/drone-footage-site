@@ -78,22 +78,6 @@
       "noPin": true
     },
     {
-      "id": 13,
-      "caption": "New Office Site",
-      "category": "cities",
-      "lat": 37.4,
-      "lng": -122.11,
-      "noPin": true
-    },
-    {
-      "id": 14,
-      "caption": "Bay to Breakers",
-      "category": "cities",
-      "lat": 37.77,
-      "lng": -122.45,
-      "noPin": true
-    },
-    {
       "id": 15,
       "caption": "Wailea, Maui",
       "category": "coastal",
