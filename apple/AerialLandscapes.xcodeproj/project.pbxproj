@@ -718,7 +718,7 @@
 				<key>CODE_SIGN_STYLE</key>
 				<string>Manual</string>
 				<key>CURRENT_PROJECT_VERSION</key>
-				<string>7</string>
+				<string>8</string>
 				<key>DEVELOPMENT_ASSET_PATHS</key>
 				<string>"AerialLandscapes/Preview Content"</string>
 				<key>DEVELOPMENT_TEAM</key>
@@ -739,7 +739,7 @@
 					<string>@executable_path/Frameworks</string>
 				</array>
 				<key>MARKETING_VERSION</key>
-				<string>2.3</string>
+				<string>2.4</string>
 				<key>PRODUCT_BUNDLE_IDENTIFIER</key>
 				<string>pjloury.AerialLandscapes</string>
 				<key>PRODUCT_NAME</key>
@@ -773,7 +773,7 @@
 				<key>CODE_SIGN_STYLE</key>
 				<string>Manual</string>
 				<key>CURRENT_PROJECT_VERSION</key>
-				<string>7</string>
+				<string>8</string>
 				<key>DEVELOPMENT_ASSET_PATHS</key>
 				<string>"AerialLandscapes/Preview Content"</string>
 				<key>DEVELOPMENT_TEAM</key>
@@ -794,7 +794,7 @@
 					<string>@executable_path/Frameworks</string>
 				</array>
 				<key>MARKETING_VERSION</key>
-				<string>2.3</string>
+				<string>2.4</string>
 				<key>PRODUCT_BUNDLE_IDENTIFIER</key>
 				<string>pjloury.AerialLandscapes</string>
 				<key>PRODUCT_NAME</key>

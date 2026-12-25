@@ -16,4 +16,14 @@ struct FeatureFlags {
 
     /// When true, generate thumbnails from local video files
     static let generateThumbnails = false
+
+    /// Master switch for the premium tier (see CLAUDE.md "Premium tier"):
+    /// the Settings sidebar row, the clock/date/weather widgets, and premium
+    /// video filtering all stay dark while this is false. Off by default —
+    /// the StoreKit product IDs don't exist in App Store Connect yet, so
+    /// flipping this on before they're created would silently remove the
+    /// 8 premium-marked videos from every free user's rotation with no way
+    /// for anyone to unlock them back. Flip to true only after the products
+    /// are live and a real purchase/restore has been tested end to end.
+    static let enablePremiumTier = false
 }

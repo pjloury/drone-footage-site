@@ -153,7 +153,9 @@ class StreamingPlayerModel: ObservableObject {
         let bySection = section == nil
             ? VideoConfig.allVideos
             : VideoConfig.allVideos.filter { $0.geozone == section }
-        guard !PremiumStore.shared.isUnlocked else { return bySection }
+        // Feature-flagged off (see FeatureFlags.enablePremiumTier): behave
+        // exactly as before the premium tier existed — nothing filtered.
+        guard FeatureFlags.enablePremiumTier, !PremiumStore.shared.isUnlocked else { return bySection }
         let free = bySection.filter { !$0.isPremium }
         return free.isEmpty ? bySection : free   // never present an empty section
     }

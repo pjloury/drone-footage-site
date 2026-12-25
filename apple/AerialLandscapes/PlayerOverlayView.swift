@@ -31,11 +31,17 @@ struct PlayerOverlayView: View {
     // drawing rather than requiring the user to turn them off themselves.
     private var premiumWidgets: some View {
         Group {
-            if premiumStore.isUnlocked && display.clockDate.isVisible {
-                PositionedOverlayElement(settings: display.clockDate) { ClockDateWidgetView() }
-            }
-            if premiumStore.isUnlocked && display.weather.isVisible {
-                PositionedOverlayElement(settings: display.weather) { WeatherWidgetView() }
+            // Defense in depth: the Settings row that could ever turn these
+            // on is itself hidden behind the same flag, but check it here
+            // too in case DisplaySettings' persisted isVisible was somehow
+            // already true from a prior build with the flag on.
+            if FeatureFlags.enablePremiumTier {
+                if premiumStore.isUnlocked && display.clockDate.isVisible {
+                    PositionedOverlayElement(settings: display.clockDate) { ClockDateWidgetView() }
+                }
+                if premiumStore.isUnlocked && display.weather.isVisible {
+                    PositionedOverlayElement(settings: display.weather) { WeatherWidgetView() }
+                }
             }
         }
         .opacity(model.overlayVisible ? 1 : 0)

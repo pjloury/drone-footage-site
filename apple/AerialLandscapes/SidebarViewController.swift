@@ -34,14 +34,22 @@ class SidebarViewController: UIViewController {
     // loadSection/previewSection (both call sites below guard against it).
     private static let settingsRowID = "__settings__"
 
-    private let categories: [(id: String?, name: String, symbol: String)] = [
-        (nil,         "Shuffle All", "shuffle"),
-        ("cities",    "Cities",      "building.2.fill"),
-        ("coastal",   "Coastal",     "water.waves"),
-        ("mountains", "Mountains",   "mountain.2.fill"),
-        ("desert",    "Desert",      "sun.haze.fill"),
-        (settingsRowID, "Settings",  "gearshape.fill"),
-    ]
+    // Settings row only appears behind FeatureFlags.enablePremiumTier — it's
+    // the sole entry point to the whole premium tier, so hiding it fully
+    // neutralizes that surface while the flag is off.
+    private let categories: [(id: String?, name: String, symbol: String)] = {
+        var items: [(id: String?, name: String, symbol: String)] = [
+            (nil,         "Shuffle All", "shuffle"),
+            ("cities",    "Cities",      "building.2.fill"),
+            ("coastal",   "Coastal",     "water.waves"),
+            ("mountains", "Mountains",   "mountain.2.fill"),
+            ("desert",    "Desert",      "sun.haze.fill"),
+        ]
+        if FeatureFlags.enablePremiumTier {
+            items.append((settingsRowID, "Settings", "gearshape.fill"))
+        }
+        return items
+    }()
 
     // Videos shown in the picker level, sorted alphabetically
     private var pickerVideos: [Video] = []
