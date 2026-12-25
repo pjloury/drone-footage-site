@@ -5,16 +5,25 @@ import Foundation
 private let R2 = "https://videos.pjloury.com"
 
 private func r2(_ num: Int, _ title: String, _ section: String,
-                _ lat: Double? = nil, _ lng: Double? = nil) -> Video {
+                _ lat: Double? = nil, _ lng: Double? = nil, premium: Bool = false) -> Video {
     let file = String(format: "video-%02d", num)
     return Video(
         id: file, displayTitle: title, geozone: section,
         remoteVideoPath:     "\(R2)/\(file).mp4",
         remoteThumbnailPath: "\(R2)/\(file)-poster.jpg",
         localVideoPath: nil, localThumbnailPath: nil,
-        isSelected: true, lat: lat, lng: lng
+        isSelected: true, lat: lat, lng: lng, isPremium: premium
     )
 }
+
+// Premium tier (see CLAUDE.md "Premium tier"): the Tier-1 high-bitrate
+// clips — already called out in CLAUDE.md as the highest-quality encodes
+// in the catalog (re-encoded to ~24 Mbps 4K, "back in rotation" per
+// VideoPlaylist.swift) — are the natural premium selection: best picture
+// quality, gated behind PremiumStore instead of a hidden backend flag,
+// since unlike a plain hide this is meant to be visible (a locked
+// thumbnail/row) and drive purchases.
+private let premiumIDs: Set<Int> = [18, 19, 22, 30, 32, 37, 50, 62]
 
 private struct CatalogVideo: Decodable {
     let id: Int
@@ -22,6 +31,7 @@ private struct CatalogVideo: Decodable {
     let category: String?
     let lat: Double?
     let lng: Double?
+    let premium: Bool?
 }
 private struct CatalogFile: Decodable { let videos: [CatalogVideo] }
 
@@ -48,7 +58,8 @@ struct VideoConfig {
             let file = try JSONDecoder().decode(CatalogFile.self, from: data)
             guard !file.videos.isEmpty else { return false }
             let mapped = file.videos.map {
-                r2($0.id, $0.caption, $0.category ?? "", $0.lat, $0.lng)
+                r2($0.id, $0.caption, $0.category ?? "", $0.lat, $0.lng,
+                   premium: $0.premium ?? premiumIDs.contains($0.id))
             }
             let changed = Set(mapped.map(\.id)) != Set(allVideos.map(\.id))
             allVideos = mapped
@@ -68,19 +79,19 @@ struct VideoConfig {
         r2(13, "New Office Site",                 "cities",   37.40, -122.11),
         r2(14, "Bay to Breakers",                 "cities",   37.77, -122.45),
         r2(17, "Sather Tower, Berkeley",          "cities",   37.87, -122.26),
-        r2(18, "Villa Collina",                   "cities",   37.40, -122.12),
+        r2(18, "Villa Collina",                   "cities",   37.40, -122.12, premium: true),
         r2(20, "Venice Canals",                   "cities",   33.98, -118.47),
         r2(21, "University of San Francisco",     "cities",   37.78, -122.45),
-        r2(22, "Old Valencia, Spain",             "cities",   39.47,   -0.38),
+        r2(22, "Old Valencia, Spain",             "cities",   39.47,   -0.38, premium: true),
         r2(26, "Salzburg, Austria",               "cities",   47.80,   13.04),
-        r2(32, "Almaden Green",                   "cities",   37.24, -121.86),
+        r2(32, "Almaden Green",                   "cities",   37.24, -121.86, premium: true),
         r2(34, "SF Lunar New Year",               "cities",   37.79, -122.41),
         r2(42, "Golden Gate Bridge",              "cities",   37.82, -122.48),
-        r2(50, "Palma, Mallorca",                 "cities",   39.57,    2.65),
+        r2(50, "Palma, Mallorca",                 "cities",   39.57,    2.65, premium: true),
         r2(59, "UC Berkeley Campus",              "cities",   37.87, -122.26),
         r2(60, "SF Embarcadero",                  "cities",   37.85, -122.38),
         r2(61, "Stanford Main Quad",              "cities",   37.43, -122.17),
-        r2(62, "Sather Tower, Berkeley",          "cities",   37.87, -122.26),
+        r2(62, "Sather Tower, Berkeley",          "cities",   37.87, -122.26, premium: true),
         r2(66, "Denver, Colorado",                "cities",   39.74, -104.98),
         r2(68, "Grand Baths, Budapest",           "cities",   47.51,   19.05),
         r2(74, "Old Town Dubrovnik",              "cities",   42.65,   18.09),
@@ -91,12 +102,12 @@ struct VideoConfig {
         r2(4,  "Carmel Waves at Dusk",            "coastal",  36.55, -121.92),
         r2(15, "Wailea, Maui",                    "coastal",  20.69, -156.44),
         r2(16, "Hvar, Croatia",                   "coastal",  43.17,   16.44),
-        r2(19, "Waves",                           "coastal",  36.55, -121.95),
+        r2(19, "Waves",                           "coastal",  36.55, -121.95, premium: true),
         r2(24, "Mont Saint-Michel, France",       "coastal",  48.64,   -1.51),
         r2(33, "Mont Saint-Michel",               "coastal",  48.64,   -1.51),
         r2(35, "Big Sur Hills",                   "coastal",  36.27, -121.81),
         r2(36, "Fort Funston",                    "coastal",  37.72, -122.50),
-        r2(37, "Fort Funston & Golden Gate",      "coastal",  37.72, -122.50),
+        r2(37, "Fort Funston & Golden Gate",      "coastal",  37.72, -122.50, premium: true),
         r2(39, "Mont Saint-Michel",               "coastal",  48.64,   -1.51),
         r2(43, "Balearic Islands, Spain",         "coastal",  39.57,    2.65),
         r2(44, "Mont Saint-Michel",               "coastal",  48.64,   -1.51),
@@ -121,7 +132,7 @@ struct VideoConfig {
         r2(3,  "Snowy Tahoe Treetops",            "mountains",39.10, -120.04),
         r2(11, "Sterling Vineyard",               "mountains",38.59, -122.60),
         r2(27, "Park City Morning, Utah",         "mountains",40.65, -111.50),
-        r2(30, "Vogelsang Lake, Yosemite",        "mountains",37.78, -119.35),
+        r2(30, "Vogelsang Lake, Yosemite",        "mountains",37.78, -119.35, premium: true),
         r2(31, "Austria",                         "mountains",47.50,   13.50),
         r2(40, "Neuschwanstein Castle, Germany",  "mountains",47.56,   10.75),
         r2(41, "Park City, Utah",                 "mountains",40.65, -111.50),

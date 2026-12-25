@@ -104,7 +104,8 @@
       "category": "cities",
       "lat": 37.4,
       "lng": -122.12,
-      "noPin": true
+      "noPin": true,
+      "premium": true
     },
     {
       "id": 19,
@@ -112,7 +113,8 @@
       "category": "coastal",
       "lat": 36.55,
       "lng": -121.95,
-      "noPin": true
+      "noPin": true,
+      "premium": true
     },
     {
       "id": 20,
@@ -134,7 +136,8 @@
       "caption": "Old Valencia, Spain",
       "category": "cities",
       "lat": 39.47,
-      "lng": -0.38
+      "lng": -0.38,
+      "premium": true
     },
     {
       "id": 23,
@@ -176,7 +179,8 @@
       "caption": "Vogelsang Lake, Yosemite",
       "category": "mountains",
       "lat": 37.78,
-      "lng": -119.35
+      "lng": -119.35,
+      "premium": true
     },
     {
       "id": 31,
@@ -191,7 +195,8 @@
       "category": "cities",
       "lat": 37.24,
       "lng": -121.86,
-      "noPin": true
+      "noPin": true,
+      "premium": true
     },
     {
       "id": 33,
@@ -227,7 +232,8 @@
       "caption": "Fort Funston & Golden Gate",
       "category": "coastal",
       "lat": 37.72,
-      "lng": -122.5
+      "lng": -122.5,
+      "premium": true
     },
     {
       "id": 39,
@@ -312,7 +318,8 @@
       "caption": "Palma, Mallorca",
       "category": "cities",
       "lat": 39.57,
-      "lng": 2.65
+      "lng": 2.65,
+      "premium": true
     },
     {
       "id": 51,
@@ -399,7 +406,8 @@
       "category": "cities",
       "lat": 37.87,
       "lng": -122.26,
-      "noPin": true
+      "noPin": true,
+      "premium": true
     },
     {
       "id": 63,

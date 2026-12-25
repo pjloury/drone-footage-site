@@ -12,13 +12,52 @@ import SwiftUI
 
 struct PlayerOverlayView: View {
     @ObservedObject var model: StreamingPlayerModel
+    @ObservedObject private var display = DisplaySettings.shared
+    @ObservedObject private var premiumStore = PremiumStore.shared
 
     var body: some View {
         ZStack {
             navArrows
             bottomRow
             progressBar
+            testProbes
+            premiumWidgets
         }
+    }
+
+    // ── Clock/date + weather — premium, each independently toggled and
+    // positioned via DisplaySettings. Gated on isUnlocked as well as
+    // isVisible: if a subscription lapses, the widgets simply stop
+    // drawing rather than requiring the user to turn them off themselves.
+    private var premiumWidgets: some View {
+        Group {
+            if premiumStore.isUnlocked && display.clockDate.isVisible {
+                PositionedOverlayElement(settings: display.clockDate) { ClockDateWidgetView() }
+            }
+            if premiumStore.isUnlocked && display.weather.isVisible {
+                PositionedOverlayElement(settings: display.weather) { WeatherWidgetView() }
+            }
+        }
+        .opacity(model.overlayVisible ? 1 : 0)
+        .animation(.easeInOut(duration: StreamingPlayerModel.overlayFadeDuration),
+                   value: model.overlayVisible)
+    }
+
+    // Hidden UI-test probes — previously siblings of the caption Text inside
+    // one shared HStack; pulled out since caption/minimap no longer share a
+    // layout container (each can now sit in any of the four corners
+    // independently). Position is irrelevant — both are 1×1 and invisible.
+    private var testProbes: some View {
+        ZStack {
+            Text("\(model.currentQueueIndex)")
+                .accessibilityIdentifier("queue-index")
+                .accessibilityValue("\(model.currentQueueIndex)")
+            Text("\(model.stuckEventCount)")
+                .accessibilityIdentifier("stuck-count")
+                .accessibilityValue("\(model.stuckEventCount)")
+        }
+        .opacity(0)
+        .frame(width: 1, height: 1)
     }
 
     // ── Translucent progress bar pinned to the bottom edge ────────────────
@@ -65,62 +104,52 @@ struct PlayerOverlayView: View {
         .ignoresSafeArea()
     }
 
-    // ── Bottom: title caption (left) + minimap (right) ────────────────────
+    // ── Caption + minimap — independently positioned per DisplaySettings.
+    // Visibility toggle is free (both existed, always-on, before this); the
+    // position/size/opacity customization itself is premium (see
+    // SettingsView) — but the stored corner/scale/opacity still apply even
+    // for a free user who never opens Settings, since the defaults exactly
+    // match the old hardcoded bottom-left/bottom-right layout.
 
     private var bottomRow: some View {
-        VStack {
-            Spacer()
-            HStack(alignment: .bottom) {
-                Text(model.currentTitle)
-                    .font(.system(size: 38, weight: .medium))
-                    .foregroundColor(.white)
-                    // Deep shadow stack so the title floats clearly over any footage
-                    .shadow(color: .black.opacity(0.95), radius: 2, x: 0, y: 1)
-                    .shadow(color: .black.opacity(0.75), radius: 8, x: 0, y: 2)
-                    .shadow(color: .black.opacity(0.45), radius: 20, x: 0, y: 4)
-                    .padding(.leading, 56)
-                    .padding(.bottom, 44)
-                    // Slide right when the sidebar is open so the caption
-                    // clears the sidebar edge (animated from PlayerViewController).
-                    .offset(x: model.captionOffset)
-                    // Fade out at crossfade start, fade in at the midpoint —
-                    // mirrors the website's 0.6s ease-in-out caption fade.
-                    .opacity(model.overlayVisible ? 1 : 0)
-                    .animation(.easeInOut(duration: StreamingPlayerModel.overlayFadeDuration),
-                               value: model.overlayVisible)
-                    .accessibilityIdentifier("video-caption")
-                    .accessibilityValue(model.currentTitle)
-
-                Text("\(model.currentQueueIndex)")
-                    .opacity(0)
-                    .frame(width: 1, height: 1)
-                    .accessibilityIdentifier("queue-index")
-                    .accessibilityValue("\(model.currentQueueIndex)")
-
-                // Hidden probe: lets UI tests assert that the VISIBLE video
-                // actually kept playing (currentTime advanced), not merely that
-                // the queue-index state machine completed.
-                Text("\(model.stuckEventCount)")
-                    .opacity(0)
-                    .frame(width: 1, height: 1)
-                    .accessibilityIdentifier("stuck-count")
-                    .accessibilityValue("\(model.stuckEventCount)")
-
-                Spacer()
-
-                if let lat = model.currentLat, let lng = model.currentLng {
-                    MinimapView(lat: lat, lng: lng)
-                        // Fade out at crossfade start, fade in at the midpoint —
-                        // same lifecycle as the caption, so the map image (and
-                        // any zone change, e.g. California → US) swaps while
-                        // invisible instead of flickering.
-                        .opacity(model.overlayVisible ? 1 : 0)
-                        .animation(.easeInOut(duration: StreamingPlayerModel.overlayFadeDuration),
-                                   value: model.overlayVisible)
-                        .padding(.trailing, 60)
-                        .padding(.bottom, 60)
-                        .transition(.opacity)
+        Group {
+            if display.caption.isVisible {
+                PositionedOverlayElement(settings: display.caption) {
+                    Text(model.currentTitle)
+                        .font(.system(size: 38, weight: .medium))
+                        .foregroundColor(.white)
+                        // Deep shadow stack so the title floats clearly over any footage
+                        .shadow(color: .black.opacity(0.95), radius: 2, x: 0, y: 1)
+                        .shadow(color: .black.opacity(0.75), radius: 8, x: 0, y: 2)
+                        .shadow(color: .black.opacity(0.45), radius: 20, x: 0, y: 4)
+                        // Slide right when the sidebar is open so the caption clears
+                        // its edge — only meaningful while caption sits on the left,
+                        // since the sidebar always opens from the left.
+                        .offset(x: display.caption.corner == .topLeading
+                                  || display.caption.corner == .bottomLeading
+                                  ? model.captionOffset : 0)
+                        .accessibilityIdentifier("video-caption")
+                        .accessibilityValue(model.currentTitle)
                 }
+                // Fade out at crossfade start, fade in at the midpoint —
+                // mirrors the website's 0.6s ease-in-out caption fade.
+                .opacity(model.overlayVisible ? 1 : 0)
+                .animation(.easeInOut(duration: StreamingPlayerModel.overlayFadeDuration),
+                           value: model.overlayVisible)
+            }
+
+            if display.minimap.isVisible, let lat = model.currentLat, let lng = model.currentLng {
+                PositionedOverlayElement(settings: display.minimap) {
+                    MinimapView(lat: lat, lng: lng)
+                }
+                // Fade out at crossfade start, fade in at the midpoint — same
+                // lifecycle as the caption, so the map image (and any zone
+                // change, e.g. California → US) swaps while invisible instead
+                // of flickering.
+                .opacity(model.overlayVisible ? 1 : 0)
+                .animation(.easeInOut(duration: StreamingPlayerModel.overlayFadeDuration),
+                           value: model.overlayVisible)
+                .transition(.opacity)
             }
         }
     }

@@ -135,7 +135,37 @@ class StreamingPlayerModel: ObservableObject {
     ]
 
     // ── Queue ─────────────────────────────────────────────────────────────
+    // Continuous randomized playback with minimal repetition (Scott
+    // Goldman's request): `queue` only ever grows forward. Each "lap" is one
+    // shuffle of `currentPool`, appended once the queue is within 2 clips of
+    // running out (see extendQueueIfNeeded, called from completeFade after
+    // every advance) — so next()/auto-advance/preload can all just use
+    // `currentQueueIndex + 1` with no modulo, and a session never replays
+    // the same shuffle order lap after lap the way a single `.shuffled()`
+    // cycled via `% queue.count` would over hours of continuous use.
     private var queue: [Video] = []
+    private var currentPool: [Video] = []
+
+    /// Videos eligible for `section` (nil = all) with premium ones filtered
+    /// out unless unlocked. Single source of truth for loadSection/
+    /// previewSection so the two can't drift out of sync on this filter.
+    private func eligiblePool(for section: String?) -> [Video] {
+        let bySection = section == nil
+            ? VideoConfig.allVideos
+            : VideoConfig.allVideos.filter { $0.geozone == section }
+        guard !PremiumStore.shared.isUnlocked else { return bySection }
+        let free = bySection.filter { !$0.isPremium }
+        return free.isEmpty ? bySection : free   // never present an empty section
+    }
+
+    private func extendQueueIfNeeded() {
+        guard currentQueueIndex >= queue.count - 2, !currentPool.isEmpty else { return }
+        var lap = currentPool.shuffled()
+        if lap.count > 1, let last = queue.last, lap[0].id == last.id {
+            lap.swapAt(0, Int.random(in: 1..<lap.count))
+        }
+        queue.append(contentsOf: lap)
+    }
 
     // ── Crossfade state ───────────────────────────────────────────────────
     private var crossfadeGeneration = 0
@@ -216,6 +246,13 @@ class StreamingPlayerModel: ObservableObject {
             self, selector: #selector(appDidBecomeActive),
             name: UIApplication.didBecomeActiveNotification, object: nil)
 
+        // A just-completed purchase/restore should let premium clips join
+        // rotation right away rather than waiting for the next section
+        // change or app relaunch (see PremiumStore.entitlementChangedNotification).
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(premiumEntitlementChanged),
+            name: PremiumStore.entitlementChangedNotification, object: nil)
+
         loadSection(nil)
 
         // Upgrade to the shared cloud catalog in the background; if it brings
@@ -245,6 +282,13 @@ class StreamingPlayerModel: ObservableObject {
         }
     }
 
+    /// Only refreshes `currentPool` (what future laps draw from, via
+    /// extendQueueIfNeeded) — doesn't touch the clip already queued up next,
+    /// so unlocking never yanks away what the user was already about to see.
+    @objc private func premiumEntitlementChanged() {
+        currentPool = eligiblePool(for: activeSection)
+    }
+
     deinit {
         NotificationCenter.default.removeObserver(self)
         removeTimeObserver()
@@ -271,10 +315,8 @@ class StreamingPlayerModel: ObservableObject {
         isPreviewMode = false
         hardCancel()
         activeSection = section
-        let pool = section == nil
-            ? VideoConfig.allVideos
-            : VideoConfig.allVideos.filter { $0.geozone == section }
-        queue = pool.shuffled()
+        currentPool = eligiblePool(for: section)
+        queue = currentPool.shuffled()
         currentQueueIndex = 0
         loadClip(at: 0, onFront: true, startPlaying: true)
         overlayVisible = true        // initial overlay shows immediately (no fade)
@@ -295,10 +337,8 @@ class StreamingPlayerModel: ObservableObject {
         }
         isPreviewMode = true
         activeSection = section
-        let pool = section == nil
-            ? VideoConfig.allVideos
-            : VideoConfig.allVideos.filter { $0.geozone == section }
-        queue = pool.shuffled()
+        currentPool = eligiblePool(for: section)
+        queue = currentPool.shuffled()
         currentQueueIndex = 0
         startCrossfade(to: 0, duration: Self.manualDuration, isAutoFade: false)
     }
@@ -318,13 +358,17 @@ class StreamingPlayerModel: ObservableObject {
 
     func next() {
         flash(right: true)
-        startCrossfade(to: (currentQueueIndex + 1) % queue.count,
+        // No modulo: queue only grows forward (see extendQueueIfNeeded),
+        // so currentQueueIndex + 1 is always already a valid, real clip.
+        startCrossfade(to: currentQueueIndex + 1,
                        duration: Self.manualDuration, isAutoFade: false)
     }
 
     func prev() {
         flash(right: false)
-        startCrossfade(to: (currentQueueIndex - 1 + queue.count) % queue.count,
+        // Clamped, not wrapped: the queue only grows forward, so there's no
+        // "end of the queue" to wrap back to from index 0 anymore.
+        startCrossfade(to: max(0, currentQueueIndex - 1),
                        duration: Self.manualDuration, isAutoFade: false)
     }
 
@@ -470,6 +514,7 @@ class StreamingPlayerModel: ObservableObject {
         }
 
         currentQueueIndex = targetIdx
+        extendQueueIfNeeded()
         isCrossfading = false
         autoFadeArmed = false
 
@@ -580,7 +625,7 @@ class StreamingPlayerModel: ObservableObject {
                 consecutiveStallSkips += 1
                 xfadeLog.error("STUCK \(Int(Self.stallSkipAfter))s — skipping stuck clip idx=\(self.currentQueueIndex) (skip #\(self.consecutiveStallSkips))")
                 resetStallBaseline()
-                startCrossfade(to: (currentQueueIndex + 1) % queue.count,
+                startCrossfade(to: currentQueueIndex + 1,
                                duration: Self.manualDuration, isAutoFade: false)
             }
         }
@@ -634,7 +679,7 @@ class StreamingPlayerModel: ObservableObject {
 
         xfadeLog.notice("checkAutoFade TRIGGER elapsed=\(elapsed, format: .fixed(precision: 1)) dur=\(dur, format: .fixed(precision: 1)) rem=\(rem, format: .fixed(precision: 1)) idx=\(self.currentQueueIndex) preview=\(self.isPreviewMode)")
         autoFadeArmed = true
-        let nextIdx = (currentQueueIndex + 1) % queue.count
+        let nextIdx = currentQueueIndex + 1
         let fadeDuration = fastAutoFade ? 1.0 : Self.autoDuration
         startCrossfade(to: nextIdx, duration: fadeDuration, isAutoFade: true)
     }
@@ -675,7 +720,7 @@ class StreamingPlayerModel: ObservableObject {
 
     private func preloadBack() {
         guard !queue.isEmpty else { return }
-        let nextIdx = (currentQueueIndex + 1) % queue.count
+        let nextIdx = currentQueueIndex + 1
         loadClip(at: nextIdx, onFront: false, startPlaying: false)
     }
 

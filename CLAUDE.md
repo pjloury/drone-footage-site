@@ -287,6 +287,73 @@ read the tail of that log first, then the matching `.ips` in
 over-release crash (`_NSWindowTransformAnimation` during a CA commit) was found
 and fixed — see commit `e1fc9c6`.
 
+## Premium tier (tvOS)
+
+Added in response to a feature-request email from a user (Scott Goldman,
+2026-12-23): expanded/higher-quality library, optional location caption/
+minimap, optional clock/date/weather widgets, independently configurable
+position/size/opacity per element, and less-repetitive continuous shuffle.
+Only the tvOS app (`apple/AerialLandscapes/`) has this — iOS/Mac don't yet.
+
+**What's gated, and why:**
+- Showing/hiding the caption or minimap: **free** — both already existed,
+  always-on, before this; paywalling an existing free feature would be a
+  bait-and-switch.
+- Showing/hiding the clock/date or weather widgets (new): **premium**.
+- Customizing ANY element's position, size or opacity — including the two
+  free elements: **premium**. The stored defaults for caption/minimap
+  exactly match the old hardcoded bottom-left/bottom-right layout, so a
+  free user who never opens Settings sees no change.
+- 8 Tier-1 high-bitrate clips (ids 18, 19, 22, 30, 32, 37, 50, 62 — see
+  "Latent: re-encode high-bitrate desktop clips" above; these are already
+  the highest-quality encodes in the catalog): **premium**. Marked via
+  `"premium": true` in `catalog.json` (authoritative) and mirrored in
+  `VideoConfig.swift`'s `premiumIDs` fallback set. Not implemented on
+  iOS/Mac/web — `catalog.json`'s `premium` field is simply ignored by
+  their decoders, so this doesn't affect them.
+- "Expanded library of longer, higher-quality videos" is **not implemented**
+  — that's new source footage only PJ can supply, not a code change.
+
+**Architecture:**
+- `PremiumStore.swift` — StoreKit 2 entitlement manager. Offers BOTH a
+  subscription and a one-time "lifetime" purchase; either unlocks
+  everything. Posts `entitlementChangedNotification` on change so
+  `StreamingPlayerModel` can let newly-unlocked clips join rotation
+  immediately (next lap, not retroactively — see `premiumEntitlementChanged()`).
+- `DisplaySettings.swift` — persisted (UserDefaults, one JSON blob) per-
+  element `ElementSettings { isVisible, corner, scale, opacity }` for
+  caption, minimap, clockDate, weather.
+- `WeatherService.swift` — deliberately **not** WeatherKit (that needs the
+  WeatherKit capability added to the app ID in the Apple Developer portal,
+  account-side setup this repo can't do remotely). Uses free, keyless
+  Open-Meteo + ipapi.co (IP geolocation, since Apple TV has no GPS). Fails
+  silent — the widget just doesn't draw — never shows a broken/erroring
+  widget on what's meant to be a calm screensaver.
+- `SettingsView.swift` / `PaywallView.swift` — reached from a new
+  "Settings" row in the sidebar (`SidebarViewController`'s
+  `settingsRowID` sentinel, NOT a real section id — never pass it to
+  `loadSection`/`previewSection`).
+- `PlayerOverlayView.swift`'s `PositionedOverlayElement` (in
+  `PremiumWidgets.swift`) is the one positioning implementation all four
+  overlay elements share — corner via SwiftUI alignment, not a manually
+  computed point, so it never needs to know an element's rendered size.
+- Continuous no-repeat shuffle: `StreamingPlayerModel.queue` only grows
+  forward now (`extendQueueIfNeeded()`, called from `completeFade` after
+  every advance) instead of being shuffled once and cycled via
+  `% queue.count` — the latter replayed the exact same lap order forever
+  once a session ran long enough to wrap. `next()`/`prev()`/auto-advance/
+  preload all just use `currentQueueIndex ± 1` now, no modulo.
+
+**⚠️ Before this can sell anything:** the two product identifiers
+(`com.pjloury.aerial-landscapes.premium.monthly`,
+`com.pjloury.aerial-landscapes.premium.lifetime`) don't exist yet — create
+them in App Store Connect → AerialLandscapes (tvOS) → Monetization →
+In-App Purchases. Until then `PremiumStore.products` is empty and
+`PaywallView` shows "coming soon" instead of broken buy buttons — the app
+never crashes for missing products. For local testing before App Store
+Connect is set up, add a StoreKit Configuration file in Xcode with
+matching product IDs and select it in the scheme's Options tab.
+
 ## Conventions
 
 - Commits: short imperative subject prefixed with `feat:`, `fix:`, or

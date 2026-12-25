@@ -18,6 +18,7 @@ class SidebarViewController: UIViewController {
     weak var model: StreamingPlayerModel?
     var onClose:   (() -> Void)?
     var onCancel:  (() -> Void)?   // called when user presses Menu (cancel preview)
+    var onOpenSettings: (() -> Void)?   // presents SettingsView modally
 
     private let tableView = UITableView(frame: .zero, style: .plain)
     private let headerLabel = UILabel()
@@ -29,12 +30,17 @@ class SidebarViewController: UIViewController {
     }
     private var level: SidebarLevel = .categories
 
+    // "__settings__" is a sentinel, not a real section id — never passed to
+    // loadSection/previewSection (both call sites below guard against it).
+    private static let settingsRowID = "__settings__"
+
     private let categories: [(id: String?, name: String, symbol: String)] = [
         (nil,         "Shuffle All", "shuffle"),
         ("cities",    "Cities",      "building.2.fill"),
         ("coastal",   "Coastal",     "water.waves"),
         ("mountains", "Mountains",   "mountain.2.fill"),
         ("desert",    "Desert",      "sun.haze.fill"),
+        (settingsRowID, "Settings",  "gearshape.fill"),
     ]
 
     // Videos shown in the picker level, sorted alphabetically
@@ -169,7 +175,7 @@ extension SidebarViewController: UITableViewDataSource, UITableViewDelegate {
             let item = categories[indexPath.row]
             cell.configure(name: item.name, symbol: item.symbol,
                            active: item.id == model?.activeSection,
-                           devDot: item.id != nil && DevMode.isEnabled)
+                           devDot: item.id != nil && item.id != Self.settingsRowID && DevMode.isEnabled)
         case .videos:
             let v = pickerVideos[indexPath.row]
             let isCurrentVideo = v.displayTitle == (model?.currentTitle ?? "")
@@ -186,7 +192,9 @@ extension SidebarViewController: UITableViewDataSource, UITableViewDelegate {
         switch level {
         case .categories:
             let item = categories[indexPath.row]
-            if DevMode.isEnabled, let sectionId = item.id {
+            if item.id == Self.settingsRowID {
+                onOpenSettings?()
+            } else if DevMode.isEnabled, let sectionId = item.id {
                 // In dev mode: commit the section but stay open to pick a video
                 model?.loadSection(sectionId)
                 openVideoPicker(sectionId: sectionId, sectionName: item.name)
@@ -206,7 +214,7 @@ extension SidebarViewController: UITableViewDataSource, UITableViewDelegate {
                    didUpdateFocusIn context: UITableViewFocusUpdateContext,
                    with coordinator: UIFocusAnimationCoordinator) {
         guard let next = context.nextFocusedIndexPath else { return }
-        if case .categories = level {
+        if case .categories = level, categories[next.row].id != Self.settingsRowID {
             model?.previewSection(categories[next.row].id)
         }
     }

@@ -208,6 +208,10 @@ class PlayerViewController: UIViewController {
         sidebarVC.model    = model
         sidebarVC.onClose  = { [weak self] in self?.closeSidebar() }
         sidebarVC.onCancel = { [weak self] in self?.model.cancelPreview() }
+        sidebarVC.onOpenSettings = { [weak self] in
+            self?.closeSidebar()
+            self?.presentSettings()
+        }
 
         addChild(sidebarVC)
         let w = Self.sidebarWidth
@@ -270,6 +274,13 @@ class PlayerViewController: UIViewController {
     // (PlayerViewController handles everything via key commands / pressesBegan)
     override var preferredFocusEnvironments: [UIFocusEnvironment] {
         sidebarVisible ? [sidebarVC] : []
+    }
+
+    // MARK: - Settings (Scott Goldman's requested customization + paywall)
+
+    private func presentSettings() {
+        let settings = SettingsView()
+        present(UIHostingController(rootView: settings), animated: true)
     }
 
     // MARK: - SwiftUI overlay
