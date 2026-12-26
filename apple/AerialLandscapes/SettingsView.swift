@@ -21,6 +21,8 @@ struct SettingsView: View {
     @ObservedObject private var store = PremiumStore.shared
     @Environment(\.dismiss) private var dismiss
     @State private var showPaywall = false
+    @State private var unlockCodeInput = ""
+    @State private var redeemFailed = false
 
     var body: some View {
         NavigationStack {
@@ -34,6 +36,24 @@ struct SettingsView: View {
                             showPaywall = true
                         } label: {
                             Label("Unlock Premium…", systemImage: "sparkles")
+                        }
+
+                        // Friends-and-family unlock code — see
+                        // PremiumStore.redeemUnlockCode for what this is
+                        // and isn't (not a substitute for real access control).
+                        HStack {
+                            TextField("Have a code? Enter it here", text: $unlockCodeInput)
+                                .autocorrectionDisabled()
+                            Button("Redeem") {
+                                redeemFailed = !PremiumStore.shared.redeemUnlockCode(unlockCodeInput)
+                                if !redeemFailed { unlockCodeInput = "" }
+                            }
+                            .disabled(unlockCodeInput.trimmingCharacters(in: .whitespaces).isEmpty)
+                        }
+                        if redeemFailed {
+                            Text("That code didn't work.")
+                                .foregroundStyle(.red)
+                                .font(.footnote)
                         }
                     }
                 }

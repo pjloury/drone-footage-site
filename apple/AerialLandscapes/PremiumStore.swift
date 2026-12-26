@@ -12,6 +12,10 @@
 //  unlocks everything. Deliberately not opinionated about which one a user
 //  should prefer; PaywallView presents both and lets them choose.
 //
+//  Also accepts a friends-and-family unlock code (redeemUnlockCode(_:)) as
+//  a third, free path to the same `isUnlocked` flag — see that method's
+//  comment for what it is and isn't.
+//
 //  ⚠️ SETUP REQUIRED BEFORE THIS CAN SELL ANYTHING ⚠️
 //  These product identifiers do not exist yet. In App Store Connect →
 //  AerialLandscapes (tvOS) → Monetization → In-App Purchases, create:
@@ -37,6 +41,20 @@ final class PremiumStore: ObservableObject {
     static let lifetimeID = "com.pjloury.aerial-landscapes.premium.lifetime"
     private static let allProductIDs: Set<String> = [monthlyID, lifetimeID]
 
+    // Friends-and-family unlock: a single shared code, compared client-side,
+    // no server round-trip. Good enough for "don't make people I know pay,"
+    // not a real access-control mechanism — anyone who runs `strings` on the
+    // shipped binary (App Store builds included; this isn't a GitHub-only
+    // exposure) can recover this constant regardless of whether the source
+    // repo is public. Treat it as a courtesy gate, not a secret.
+    private static let unlockCode = "LOURY20739"
+    private static let manualUnlockDefaultsKey = "aerialManualUnlockRedeemed"
+
+    private var manualUnlockRedeemed: Bool {
+        get { UserDefaults.standard.bool(forKey: Self.manualUnlockDefaultsKey) }
+        set { UserDefaults.standard.set(newValue, forKey: Self.manualUnlockDefaultsKey) }
+    }
+
     @Published private(set) var isUnlocked = false
     @Published private(set) var products: [Product] = []
     @Published private(set) var isLoading = false
@@ -45,11 +63,30 @@ final class PremiumStore: ObservableObject {
     private var transactionListener: Task<Void, Never>?
 
     private init() {
+        // Reflect a prior code redemption immediately — don't make a
+        // friends-and-family user wait for the async StoreKit round-trip
+        // below just to stop seeing the paywall on launch.
+        isUnlocked = manualUnlockRedeemed
         transactionListener = listenForTransactions()
         Task {
             await loadProducts()
             await refreshEntitlement()
         }
+    }
+
+    /// Settings' unlock-code field. Case/whitespace-insensitive. Returns
+    /// whether the code matched; the caller (SettingsView) shows its own
+    /// success/failure message.
+    @discardableResult
+    func redeemUnlockCode(_ code: String) -> Bool {
+        let normalized = code.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+        guard normalized == Self.unlockCode else { return false }
+        manualUnlockRedeemed = true
+        if !isUnlocked {
+            isUnlocked = true
+            NotificationCenter.default.post(name: Self.entitlementChangedNotification, object: nil)
+        }
+        return true
     }
 
     deinit {
@@ -118,10 +155,12 @@ final class PremiumStore: ObservableObject {
     /// immediately instead of waiting for the next section change or relaunch.
     static let entitlementChangedNotification = Notification.Name("PremiumStoreEntitlementChanged")
 
-    /// Recomputes `isUnlocked` from every currently-valid transaction —
-    /// true if EITHER the subscription or the lifetime purchase is active.
+    /// Recomputes `isUnlocked` from every currently-valid transaction, OR'd
+    /// with a redeemed unlock code — true if ANY of a subscription, the
+    /// lifetime purchase, or the code is active, so a StoreKit refresh can
+    /// never silently re-lock someone who redeemed the code.
     func refreshEntitlement() async {
-        var unlocked = false
+        var unlocked = manualUnlockRedeemed
         for await result in Transaction.currentEntitlements {
             guard case .verified(let transaction) = result,
                   Self.allProductIDs.contains(transaction.productID),
