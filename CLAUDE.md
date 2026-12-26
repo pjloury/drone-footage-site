@@ -354,6 +354,60 @@ never crashes for missing products. For local testing before App Store
 Connect is set up, add a StoreKit Configuration file in Xcode with
 matching product IDs and select it in the scheme's Options tab.
 
+**Friends-and-family unlock code:** `PremiumStore.redeemUnlockCode(_:)`
+accepts a single shared code (`LOURY20739`, in Settings) as a third, free
+path to the same `isUnlocked` flag a real purchase sets — persisted, and
+re-OR'd into every `refreshEntitlement()` call so a later StoreKit refresh
+can never silently re-lock someone who redeemed it. This is a courtesy
+gate, not real access control: the code is a plain string compiled into
+the shipped binary, recoverable via `strings` on the .ipa regardless of
+whether the source repo is public or private.
+
+## tvOS idle/ambient behavior
+
+Two features added after researching what tvOS actually offers for
+"engage after inactivity" (there's no public API for a third-party
+screensaver — Apple's own Aerial screensaver is the private
+`com.apple.idleassetsd` service, unlike macOS's real, public
+`ScreenSaver.framework`):
+
+- **Idle timer.** `PlayerViewController` now sets
+  `UIApplication.isIdleTimerDisabled = true` while active (view lifecycle
+  + app-active/app-background notifications, since backgrounding doesn't
+  trigger `viewWillDisappear`). `AVPlayerViewController` does this
+  automatically; our raw `AVPlayerLayer` setup doesn't, so without this
+  tvOS's own sleep/screensaver timeout could interrupt the already-playing
+  video.
+- **Top Shelf extension** (`AerialLandscapesTopShelf` target) — the one
+  real mechanism tvOS gives third-party apps for passive presence on the
+  Home Screen: a rotating sample of clip thumbnails (`TopShelfContentProvider`
+  fetches `catalog.json` itself, independently of the main app — no App
+  Group/shared container). Deliberately **not** deep-linked to a specific
+  clip: `TVTopShelfItem.displayAction`/`playAction` are left unset, so
+  selecting an item just launches the app (Apple's documented fallback).
+  Wiring a specific clip to open directly would need a custom URL scheme
+  in the main app's Info.plist, which currently uses tvOS's generated-
+  Info.plist mechanism (`GENERATE_INFOPLIST_FILE` + flat `INFOPLIST_KEY_*`
+  settings) — `CFBundleURLTypes` is an array of dicts with no flat-key
+  equivalent, so adding it means converting the main app to a literal
+  checked-in Info.plist. Left as a scoped-but-not-attempted future
+  enhancement rather than risking that conversion on the live, shipping
+  app target blind (no Xcode available in the environment this was built
+  in to verify it).
+  - Added via `add_topshelf_target.py` + `add_topshelf_embed.py` (mirrors
+    `add_saver_target.py` / `add_saver_embed.py` — see that convention
+    above). **Unverified in Xcode** — built and wired by directly
+    reading/writing project.pbxproj's plist structure, not through Xcode
+    itself (no Mac/Xcode in that environment). Open the project and do a
+    clean build of the `AerialLandscapes` scheme before archiving; if
+    something's wrong, re-run from a clean `git checkout` of
+    `project.pbxproj` and fix the two scripts rather than hand-editing —
+    they're each idempotent (re-running after the target/embed already
+    exists is a no-op) and designed to be re-run after a fix.
+  - Needs **no App Store Connect setup** — Top Shelf isn't a purchasable
+    product, it just needs the extension to build, embed, and be
+    installed on-device once for tvOS to start showing it.
+
 ## Conventions
 
 - Commits: short imperative subject prefixed with `feat:`, `fix:`, or

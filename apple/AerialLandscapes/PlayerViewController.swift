@@ -108,6 +108,20 @@ class PlayerViewController: UIViewController {
         model.finalizeLayersCallback = { [weak self] in
             self?.setLayerOpacities()
         }
+
+        // Keep tvOS's own idle timer (system sleep / Apple's own aerial
+        // screensaver) from kicking in over our already-playing video.
+        // AVPlayerViewController does this automatically; our raw
+        // AVPlayerLayer setup doesn't, so it's not optional here. Mirrored
+        // via notifications (not just viewDidAppear/viewWillDisappear)
+        // because backgrounding the app doesn't trigger either of those —
+        // only app-active/app-background notifications fire reliably then.
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(disableIdleTimer),
+            name: UIApplication.didBecomeActiveNotification, object: nil)
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(enableIdleTimer),
+            name: UIApplication.didEnterBackgroundNotification, object: nil)
     }
 
     override func viewDidLayoutSubviews() {
@@ -119,6 +133,19 @@ class PlayerViewController: UIViewController {
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         becomeFirstResponder()
+        disableIdleTimer()
+    }
+
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        enableIdleTimer()
+    }
+
+    @objc private func disableIdleTimer() { UIApplication.shared.isIdleTimerDisabled = true }
+    @objc private func enableIdleTimer()  { UIApplication.shared.isIdleTimerDisabled = false }
+
+    deinit {
+        NotificationCenter.default.removeObserver(self)
     }
 
     override var canBecomeFirstResponder: Bool { true }

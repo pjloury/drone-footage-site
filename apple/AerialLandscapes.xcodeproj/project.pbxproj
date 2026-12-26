@@ -23,6 +23,7 @@
 				<string>BB0001060000000000000001</string>
 				<string>CC0001000000000000000001</string>
 				<string>CC0001010000000000000001</string>
+				<string>EE0001000000000000000001</string>
 			</array>
 			<key>isa</key>
 			<string>PBXGroup</string>
@@ -75,6 +76,11 @@
 						<key>CreatedOnToolsVersion</key>
 						<string>16.0</string>
 					</dict>
+					<key>EE0001080000000000000001</key>
+					<dict>
+						<key>CreatedOnToolsVersion</key>
+						<string>16.0</string>
+					</dict>
 				</dict>
 			</dict>
 			<key>buildConfigurationList</key>
@@ -111,6 +117,7 @@
 				<string>BB0001100000000000000001</string>
 				<string>CC0001090000000000000001</string>
 				<string>DD0001070000000000000001</string>
+				<string>EE0001080000000000000001</string>
 			</array>
 		</dict>
 		<key>604BFF692D238120004DA734</key>
@@ -169,11 +176,14 @@
 				<string>604BFF6A2D238120004DA734</string>
 				<string>604BFF6B2D238120004DA734</string>
 				<string>604BFF6C2D238120004DA734</string>
+				<string>EE0002000000000000000001</string>
 			</array>
 			<key>buildRules</key>
 			<array/>
 			<key>dependencies</key>
-			<array/>
+			<array>
+				<string>EE0002020000000000000001</string>
+			</array>
 			<key>fileSystemSynchronizedGroups</key>
 			<array>
 				<string>604BFF702D238120004DA734</string>
@@ -215,6 +225,7 @@
 				<string>BB0001010000000000000001</string>
 				<string>CC0001020000000000000001</string>
 				<string>DD0001000000000000000001</string>
+				<string>EE0001010000000000000001</string>
 			</array>
 			<key>isa</key>
 			<string>PBXGroup</string>
@@ -2340,6 +2351,250 @@
 			<string>CC0001090000000000000001</string>
 			<key>remoteInfo</key>
 			<string>AerialLandscapesSaver</string>
+		</dict>
+		<key>EE0001000000000000000001</key>
+		<dict>
+			<key>isa</key>
+			<string>PBXFileSystemSynchronizedRootGroup</string>
+			<key>path</key>
+			<string>AerialLandscapesTopShelf</string>
+			<key>sourceTree</key>
+			<string>&lt;group&gt;</string>
+		</dict>
+		<key>EE0001010000000000000001</key>
+		<dict>
+			<key>explicitFileType</key>
+			<string>wrapper.app-extension</string>
+			<key>includeInIndex</key>
+			<string>0</string>
+			<key>isa</key>
+			<string>PBXFileReference</string>
+			<key>path</key>
+			<string>AerialLandscapesTopShelf.appex</string>
+			<key>sourceTree</key>
+			<string>BUILT_PRODUCTS_DIR</string>
+		</dict>
+		<key>EE0001020000000000000001</key>
+		<dict>
+			<key>buildActionMask</key>
+			<string>2147483647</string>
+			<key>files</key>
+			<array/>
+			<key>isa</key>
+			<string>PBXSourcesBuildPhase</string>
+			<key>runOnlyForDeploymentPostprocessing</key>
+			<string>0</string>
+		</dict>
+		<key>EE0001030000000000000001</key>
+		<dict>
+			<key>buildActionMask</key>
+			<string>2147483647</string>
+			<key>files</key>
+			<array/>
+			<key>isa</key>
+			<string>PBXFrameworksBuildPhase</string>
+			<key>runOnlyForDeploymentPostprocessing</key>
+			<string>0</string>
+		</dict>
+		<key>EE0001040000000000000001</key>
+		<dict>
+			<key>buildActionMask</key>
+			<string>2147483647</string>
+			<key>files</key>
+			<array/>
+			<key>isa</key>
+			<string>PBXResourcesBuildPhase</string>
+			<key>runOnlyForDeploymentPostprocessing</key>
+			<string>0</string>
+		</dict>
+		<key>EE0001050000000000000001</key>
+		<dict>
+			<key>buildSettings</key>
+			<dict>
+				<key>CODE_SIGN_STYLE</key>
+				<string>Automatic</string>
+				<key>CURRENT_PROJECT_VERSION</key>
+				<string>1</string>
+				<key>DEBUG_INFORMATION_FORMAT</key>
+				<string>dwarf</string>
+				<key>DEVELOPMENT_TEAM</key>
+				<string>D2GRT69L42</string>
+				<key>INFOPLIST_FILE</key>
+				<string>AerialLandscapesTopShelf/Info.plist</string>
+				<key>LD_RUNPATH_SEARCH_PATHS</key>
+				<array>
+					<string>$(inherited)</string>
+					<string>@executable_path/Frameworks</string>
+					<string>@executable_path/../../Frameworks</string>
+				</array>
+				<key>MARKETING_VERSION</key>
+				<string>1.0</string>
+				<key>PRODUCT_BUNDLE_IDENTIFIER</key>
+				<string>pjloury.AerialLandscapes.TopShelf</string>
+				<key>PRODUCT_NAME</key>
+				<string>$(TARGET_NAME)</string>
+				<key>SDKROOT</key>
+				<string>appletvos</string>
+				<key>SKIP_INSTALL</key>
+				<string>YES</string>
+				<key>SWIFT_EMIT_LOC_STRINGS</key>
+				<string>YES</string>
+				<key>SWIFT_VERSION</key>
+				<string>5.0</string>
+				<key>TARGETED_DEVICE_FAMILY</key>
+				<string>3</string>
+				<key>TVOS_DEPLOYMENT_TARGET</key>
+				<string>18.0</string>
+			</dict>
+			<key>isa</key>
+			<string>XCBuildConfiguration</string>
+			<key>name</key>
+			<string>Debug</string>
+		</dict>
+		<key>EE0001060000000000000001</key>
+		<dict>
+			<key>buildSettings</key>
+			<dict>
+				<key>CODE_SIGN_STYLE</key>
+				<string>Automatic</string>
+				<key>CURRENT_PROJECT_VERSION</key>
+				<string>1</string>
+				<key>DEBUG_INFORMATION_FORMAT</key>
+				<string>dwarf-with-dsym</string>
+				<key>DEVELOPMENT_TEAM</key>
+				<string>D2GRT69L42</string>
+				<key>INFOPLIST_FILE</key>
+				<string>AerialLandscapesTopShelf/Info.plist</string>
+				<key>LD_RUNPATH_SEARCH_PATHS</key>
+				<array>
+					<string>$(inherited)</string>
+					<string>@executable_path/Frameworks</string>
+					<string>@executable_path/../../Frameworks</string>
+				</array>
+				<key>MARKETING_VERSION</key>
+				<string>1.0</string>
+				<key>PRODUCT_BUNDLE_IDENTIFIER</key>
+				<string>pjloury.AerialLandscapes.TopShelf</string>
+				<key>PRODUCT_NAME</key>
+				<string>$(TARGET_NAME)</string>
+				<key>SDKROOT</key>
+				<string>appletvos</string>
+				<key>SKIP_INSTALL</key>
+				<string>YES</string>
+				<key>SWIFT_COMPILATION_MODE</key>
+				<string>wholemodule</string>
+				<key>SWIFT_EMIT_LOC_STRINGS</key>
+				<string>YES</string>
+				<key>SWIFT_VERSION</key>
+				<string>5.0</string>
+				<key>TARGETED_DEVICE_FAMILY</key>
+				<string>3</string>
+				<key>TVOS_DEPLOYMENT_TARGET</key>
+				<string>18.0</string>
+			</dict>
+			<key>isa</key>
+			<string>XCBuildConfiguration</string>
+			<key>name</key>
+			<string>Release</string>
+		</dict>
+		<key>EE0001070000000000000001</key>
+		<dict>
+			<key>buildConfigurations</key>
+			<array>
+				<string>EE0001050000000000000001</string>
+				<string>EE0001060000000000000001</string>
+			</array>
+			<key>defaultConfigurationIsVisible</key>
+			<string>0</string>
+			<key>defaultConfigurationName</key>
+			<string>Release</string>
+			<key>isa</key>
+			<string>XCConfigurationList</string>
+		</dict>
+		<key>EE0001080000000000000001</key>
+		<dict>
+			<key>buildConfigurationList</key>
+			<string>EE0001070000000000000001</string>
+			<key>buildPhases</key>
+			<array>
+				<string>EE0001020000000000000001</string>
+				<string>EE0001030000000000000001</string>
+				<string>EE0001040000000000000001</string>
+			</array>
+			<key>buildRules</key>
+			<array/>
+			<key>dependencies</key>
+			<array/>
+			<key>fileSystemSynchronizedGroups</key>
+			<array>
+				<string>EE0001000000000000000001</string>
+			</array>
+			<key>isa</key>
+			<string>PBXNativeTarget</string>
+			<key>name</key>
+			<string>AerialLandscapesTopShelf</string>
+			<key>productName</key>
+			<string>AerialLandscapesTopShelf</string>
+			<key>productReference</key>
+			<string>EE0001010000000000000001</string>
+			<key>productType</key>
+			<string>com.apple.product-type.tv-app-extension</string>
+		</dict>
+		<key>EE0002000000000000000001</key>
+		<dict>
+			<key>buildActionMask</key>
+			<string>2147483647</string>
+			<key>dstPath</key>
+			<string></string>
+			<key>dstSubfolderSpec</key>
+			<string>13</string>
+			<key>files</key>
+			<array>
+				<string>EE0002010000000000000001</string>
+			</array>
+			<key>isa</key>
+			<string>PBXCopyFilesBuildPhase</string>
+			<key>name</key>
+			<string>Embed App Extensions</string>
+			<key>runOnlyForDeploymentPostprocessing</key>
+			<string>0</string>
+		</dict>
+		<key>EE0002010000000000000001</key>
+		<dict>
+			<key>fileRef</key>
+			<string>EE0001010000000000000001</string>
+			<key>isa</key>
+			<string>PBXBuildFile</string>
+			<key>settings</key>
+			<dict>
+				<key>ATTRIBUTES</key>
+				<array>
+					<string>CodeSignOnCopy</string>
+					<string>RemoveHeadersOnCopy</string>
+				</array>
+			</dict>
+		</dict>
+		<key>EE0002020000000000000001</key>
+		<dict>
+			<key>isa</key>
+			<string>PBXTargetDependency</string>
+			<key>target</key>
+			<string>EE0001080000000000000001</string>
+			<key>targetProxy</key>
+			<string>EE0002030000000000000001</string>
+		</dict>
+		<key>EE0002030000000000000001</key>
+		<dict>
+			<key>containerPortal</key>
+			<string>604BFF662D238120004DA734</string>
+			<key>isa</key>
+			<string>PBXContainerItemProxy</string>
+			<key>proxyType</key>
+			<string>1</string>
+			<key>remoteGlobalIDString</key>
+			<string>EE0001080000000000000001</string>
+			<key>remoteInfo</key>
+			<string>AerialLandscapesTopShelf</string>
 		</dict>
 	</dict>
 	<key>rootObject</key>

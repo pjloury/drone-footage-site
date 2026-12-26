@@ -11,3 +11,4 @@ android-tv-assets/
 apple/build-ios/
 __pycache__/
 *.pyc
+apple/AerialLandscapes.xcodeproj/project.pbxproj.bak*
